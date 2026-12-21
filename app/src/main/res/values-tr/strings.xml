@@ -1,0 +1,106 @@
+<resources>
+    <string name="app_name">FrameSafe</string>
+    <string name="app_tagline">9:16 Güvenli Alan Stüdyosu</string>
+
+    <!-- Top bar & navigation -->
+    <string name="action_pick_media">Medya Seç</string>
+    <string name="action_use_sample">Örnek</string>
+    <string name="action_privacy_settings">Gizlilik ve Ayarlar</string>
+    <string name="action_close">Kapat</string>
+    <string name="action_share">Paylaş</string>
+    <string name="action_dismiss">Tamam</string>
+    <string name="action_cancel">İptal</string>
+    <string name="action_watch_ad">Reklam İzle</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_pick_media">Galeriden 9:16 fotoğraf veya video seç</string>
+    <string name="cd_privacy_settings">Gizlilik ve reklam tercihlerini aç</string>
+    <string name="cd_sample_preview">Dahili 9:16 stüdyo örnek görseli</string>
+    <string name="cd_selected_image">Seçilen fotoğraf önizlemesi</string>
+    <string name="cd_play_video">Videoyu oynat</string>
+    <string name="cd_pause_video">Videoyu duraklat</string>
+    <string name="cd_mute_video">Sesi kapat</string>
+    <string name="cd_unmute_video">Sesi aç</string>
+    <string name="cd_jump_start">İlk kareye dön 00:00</string>
+    <string name="cd_fit_mode_toggle">Doldur veya sığdır görünümünü değiştir</string>
+    <string name="cd_export_template">1080x1920 şeffaf PNG kılavuz şablonu indir</string>
+    <string name="cd_export_frame">İşaretli kareyi PNG olarak kaydet</string>
+
+    <!-- Platform names -->
+    <string name="platform_tiktok_organic_short">TT Organik</string>
+    <string name="platform_tiktok_organic_full">TikTok Organik</string>
+    <string name="platform_tiktok_ad_short">TT Reklam</string>
+    <string name="platform_tiktok_ad_full">TikTok Sponsorlu Reklam</string>
+    <string name="platform_reels_short">IG Reels</string>
+    <string name="platform_reels_full">Instagram Reels</string>
+    <string name="platform_shorts_short">YT Shorts</string>
+    <string name="platform_shorts_full">YouTube Shorts</string>
+    <string name="platform_common_short">Hepsi (Ortak)</string>
+    <string name="platform_common_full">Tüm Platformlar (Ortak Güvenli Kutu)</string>
+
+    <!-- Studio badges & canvas labels -->
+    <string name="badge_sample_scene">ÖRNEK 9:16</string>
+    <string name="badge_image_scene">GÖRSEL</string>
+    <string name="badge_video_scene">VİDEO</string>
+    <string name="badge_ad_unlock">REKLAM</string>
+    <string name="badge_unlocked">AÇIK</string>
+    <string name="label_safe_zone_box">GÜVENLİ ALAN • %1$dx%2$dpx</string>
+    <string name="label_common_safe_zone">ORTAK GÜVENLİ KUTU • %1$dx%2$dpx</string>
+    <string name="label_feed_4_5">4:5 AKIŞ</string>
+    <string name="label_grid_3_4">3:4 PROFİL</string>
+    <string name="label_hook_3s">3sn HOOK</string>
+    <string name="label_sponsored_cta">SPONSORLU CTA</string>
+    <string name="label_canvas_watermark">FRAMESAFE • %1$s • 1080x1920</string>
+
+    <!-- Controls & toggles -->
+    <string name="section_platforms">Platform Güvenli Alanları</string>
+    <string name="section_guides">Kılavuzlar ve Görünüm</string>
+    <string name="section_export">1080×1920 PNG Dışa Aktar</string>
+    <string name="toggle_ui_chrome">Arayüz Butonları</string>
+    <string name="toggle_feed_4_5">4:5 Akış</string>
+    <string name="toggle_grid_3_4">3:4 Grid</string>
+    <string name="toggle_center_axis">Merkez Ekseni</string>
+    <string name="overlay_mode_standard">Standart</string>
+    <string name="overlay_mode_high_contrast">Yüksek Kontrast</string>
+    <string name="overlay_mode_outline">Sadece Çizgi</string>
+    <string name="toggle_fit_fill">9:16 Doldur</string>
+    <string name="toggle_fit_contain">İçe Sığdır</string>
+
+    <!-- Export actions & opt-in rewarded labels -->
+    <string name="export_transparent_png_title">Şeffaf PNG Şablon</string>
+    <string name="export_transparent_png_subtitle">1080×1920 • Kısa reklam izle</string>
+    <string name="export_marked_frame_title">İşaretli Kareyi Kaydet</string>
+    <string name="export_marked_frame_subtitle">Kılavuzlu • Kısa reklam izle</string>
+    <string name="export_in_progress">1080×1920 PNG hazırlanıyor…</string>
+    <string name="export_success_title">Pictures/FrameSafe klasörüne kaydedildi</string>
+    <string name="export_share_chooser">FrameSafe PNG Paylaş</string>
+
+    <!-- Rewarded ad & UMP messages -->
+    <string name="reward_dialog_common_title">Ortak Güvenli Kutuyu Aç</string>
+    <string name="reward_dialog_common_body">Tüm Platformlar (Ortak Güvenli Kutu) katmanını bu oturum boyunca açmak için kısa bir ödüllü video izleyin.</string>
+    <string name="reward_dialog_template_title">1080×1920 Şeffaf PNG İndir</string>
+    <string name="reward_dialog_template_body">CapCut, Canva veya Premiere için 1080×1920 şeffaf PNG kılavuz şablonu oluşturup kaydetmek için kısa bir ödüllü video izleyin.</string>
+    <string name="reward_dialog_frame_title">İşaretli Kareyi PNG Kaydet</string>
+    <string name="reward_dialog_frame_body">Aktif güvenli alan çizgileriyle mevcut 9:16 kareyi oluşturup kaydetmek için kısa bir ödüllü video izleyin.</string>
+    <string name="ad_not_ready_message">Reklam henüz hazır değil, lütfen biraz sonra tekrar deneyin</string>
+    <string name="ad_reward_not_earned">Bu dışa aktarımı açmak için reklamı sonuna kadar izleyin.</string>
+    <string name="common_box_unlocked_toast">Ortak Güvenli Kutu bu oturum için açıldı.</string>
+
+    <!-- Privacy & Settings sheet -->
+    <string name="settings_sheet_title">Gizlilik ve Stüdyo Bilgisi</string>
+    <string name="settings_privacy_row_title">Gizlilik ve Reklam Tercihleri</string>
+    <string name="settings_privacy_row_subtitle">Google UMP üzerinden rıza tercihlerini yönetin</string>
+    <string name="settings_privacy_unavailable">Bölgenizde şu an ek gizlilik formu gerekmiyor.</string>
+    <string name="settings_privacy_updated">Gizlilik tercihleri güncellendi.</string>
+    <string name="settings_offline_title">%100 Cihaz İçi İşleme</string>
+    <string name="settings_offline_subtitle">Video ve görselleriniz cihazınızdan çıkmaz. İzinsiz Android Photo Picker ve MediaStore kullanılır.</string>
+    <string name="settings_export_spec_title">Çıktı Standardı</string>
+    <string name="settings_export_spec_subtitle">1080×1920 ARGB_8888 PNG • Pictures/FrameSafe</string>
+
+    <!-- Resilient error handling -->
+    <string name="error_media_load">Bu medya dosyası yüklenemedi. Mevcut kılavuz sahnesi korundu.</string>
+    <string name="error_video_playback">Bu video dosyası oynatılamadı. Başka bir 9:16 klip deneyin.</string>
+    <string name="error_frame_capture">Mevcut video karesi güvenle yakalanamadı. Farklı bir saniye veya dosya deneyin.</string>
+    <string name="error_export_failed">PNG dışa aktarma başarısız oldu. Depolama alanını kontrol edip tekrar deneyin.</string>
+    <string name="error_share_failed">Bu dosya için paylaşım menüsü açılamadı.</string>
+</resources>

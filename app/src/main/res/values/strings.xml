@@ -1,0 +1,106 @@
+<resources>
+    <string name="app_name">FrameSafe</string>
+    <string name="app_tagline">9:16 Safe Zone Studio</string>
+
+    <!-- Top bar & navigation -->
+    <string name="action_pick_media">Pick Media</string>
+    <string name="action_use_sample">Sample</string>
+    <string name="action_privacy_settings">Privacy &amp; Settings</string>
+    <string name="action_close">Close</string>
+    <string name="action_share">Share</string>
+    <string name="action_dismiss">Dismiss</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_watch_ad">Watch Ad</string>
+
+    <!-- Content descriptions -->
+    <string name="cd_pick_media">Pick a 9:16 photo or video from gallery</string>
+    <string name="cd_privacy_settings">Open privacy and ad preferences</string>
+    <string name="cd_sample_preview">Built-in 9:16 creator studio sample preview</string>
+    <string name="cd_selected_image">Selected photo preview</string>
+    <string name="cd_play_video">Play video</string>
+    <string name="cd_pause_video">Pause video</string>
+    <string name="cd_mute_video">Mute video</string>
+    <string name="cd_unmute_video">Unmute video</string>
+    <string name="cd_jump_start">Jump to first frame 00:00</string>
+    <string name="cd_fit_mode_toggle">Toggle crop fill or fit view</string>
+    <string name="cd_export_template">Export 1080 by 1920 transparent PNG guide</string>
+    <string name="cd_export_frame">Save marked frame as PNG</string>
+
+    <!-- Platform names -->
+    <string name="platform_tiktok_organic_short">TT Organic</string>
+    <string name="platform_tiktok_organic_full">TikTok Organic</string>
+    <string name="platform_tiktok_ad_short">TT Paid Ad</string>
+    <string name="platform_tiktok_ad_full">TikTok Paid Ads</string>
+    <string name="platform_reels_short">IG Reels</string>
+    <string name="platform_reels_full">Instagram Reels</string>
+    <string name="platform_shorts_short">YT Shorts</string>
+    <string name="platform_shorts_full">YouTube Shorts</string>
+    <string name="platform_common_short">All Safe Box</string>
+    <string name="platform_common_full">All Platforms (Common Safe Box)</string>
+
+    <!-- Studio badges & canvas labels -->
+    <string name="badge_sample_scene">SAMPLE 9:16</string>
+    <string name="badge_image_scene">PHOTO</string>
+    <string name="badge_video_scene">VIDEO</string>
+    <string name="badge_ad_unlock">AD</string>
+    <string name="badge_unlocked">OPEN</string>
+    <string name="label_safe_zone_box">SAFE ZONE • %1$dx%2$dpx</string>
+    <string name="label_common_safe_zone">COMMON SAFE BOX • %1$dx%2$dpx</string>
+    <string name="label_feed_4_5">4:5 FEED</string>
+    <string name="label_grid_3_4">3:4 GRID</string>
+    <string name="label_hook_3s">3s HOOK</string>
+    <string name="label_sponsored_cta">SPONSORED CTA</string>
+    <string name="label_canvas_watermark">FRAMESAFE • %1$s • 1080x1920</string>
+
+    <!-- Controls & toggles -->
+    <string name="section_platforms">Platform Safe Zones</string>
+    <string name="section_guides">Guides &amp; View</string>
+    <string name="section_export">1080×1920 PNG Export</string>
+    <string name="toggle_ui_chrome">UI Buttons</string>
+    <string name="toggle_feed_4_5">4:5 Feed</string>
+    <string name="toggle_grid_3_4">3:4 Grid</string>
+    <string name="toggle_center_axis">Center Axis</string>
+    <string name="overlay_mode_standard">Standard</string>
+    <string name="overlay_mode_high_contrast">High Contrast</string>
+    <string name="overlay_mode_outline">Outline Only</string>
+    <string name="toggle_fit_fill">Fill 9:16</string>
+    <string name="toggle_fit_contain">Fit Inside</string>
+
+    <!-- Export actions & opt-in rewarded labels -->
+    <string name="export_transparent_png_title">Transparent PNG Guide</string>
+    <string name="export_transparent_png_subtitle">1080×1920 • Watch short ad</string>
+    <string name="export_marked_frame_title">Save Marked Frame</string>
+    <string name="export_marked_frame_subtitle">With guides • Watch short ad</string>
+    <string name="export_in_progress">Rendering 1080×1920 PNG…</string>
+    <string name="export_success_title">Saved to Pictures/FrameSafe</string>
+    <string name="export_share_chooser">Share FrameSafe PNG</string>
+
+    <!-- Rewarded ad & UMP messages -->
+    <string name="reward_dialog_common_title">Unlock Common Safe Box</string>
+    <string name="reward_dialog_common_body">Watch a short rewarded video to unlock the All Platforms Common Safe Box overlay for this entire session.</string>
+    <string name="reward_dialog_template_title">Export 1080×1920 Transparent PNG</string>
+    <string name="reward_dialog_template_body">Watch a short rewarded video to generate and save a transparent 1080×1920 PNG guide for CapCut, Canva, or Premiere.</string>
+    <string name="reward_dialog_frame_title">Save Marked Frame PNG</string>
+    <string name="reward_dialog_frame_body">Watch a short rewarded video to render and save the current 9:16 frame with active safe-zone overlays.</string>
+    <string name="ad_not_ready_message">Ad is not ready yet, please try again shortly</string>
+    <string name="ad_reward_not_earned">Watch the complete ad to unlock this export.</string>
+    <string name="common_box_unlocked_toast">Common Safe Box unlocked for this session.</string>
+
+    <!-- Privacy & Settings sheet -->
+    <string name="settings_sheet_title">Privacy &amp; Studio Info</string>
+    <string name="settings_privacy_row_title">Privacy &amp; Ad Preferences</string>
+    <string name="settings_privacy_row_subtitle">Manage consent choices via Google UMP</string>
+    <string name="settings_privacy_unavailable">Privacy options are not required in your region right now.</string>
+    <string name="settings_privacy_updated">Privacy preferences updated.</string>
+    <string name="settings_offline_title">100% On-Device Processing</string>
+    <string name="settings_offline_subtitle">Your videos and photos never leave this device. Uses zero-permission Android Photo Picker and MediaStore.</string>
+    <string name="settings_export_spec_title">Output Specification</string>
+    <string name="settings_export_spec_subtitle">1080×1920 ARGB_8888 PNG • Pictures/FrameSafe</string>
+
+    <!-- Resilient error handling -->
+    <string name="error_media_load">Could not load this media file. Kept your current guide stage active.</string>
+    <string name="error_video_playback">Video playback failed on this file. Try another 9:16 clip.</string>
+    <string name="error_frame_capture">Could not capture the current frame safely. Please try another timestamp or media file.</string>
+    <string name="error_export_failed">PNG export failed. Please check available storage and try again.</string>
+    <string name="error_share_failed">Could not open the share sheet for this file.</string>
+</resources>

@@ -1,0 +1,6 @@
+{
+  "name": "FrameSafe",
+  "description": "Offline 9:16 safe-zone previewer for TikTok, Instagram Reels, and YouTube Shorts with 1080x1920 transparent PNG guide template export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
