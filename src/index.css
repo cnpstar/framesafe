@@ -1,0 +1,106 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("/fonts/space_grotesk.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("/fonts/jetbrains_mono.ttf") format("truetype");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-obsidian: #0B0C0E;
+  --color-studio-surface: #14161A;
+  --color-studio-container: #1A1D23;
+  --color-studio-elevated: #22262F;
+  --color-studio-border: #2D323E;
+  --color-safe-mint: #00E5B0;
+  --color-safe-mint-dim: #004D3B;
+  --color-danger-coral: #FF4D6D;
+  --color-danger-coral-dim: #4D1421;
+  --color-crop-amber: #FFB703;
+  --color-axis-ice: #7DD3FC;
+  --color-studio-text: #F4F6F9;
+  --color-studio-muted: #9BA3B0;
+  --color-studio-on-primary: #052019;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: #0B0C0E;
+  color: #F4F6F9;
+  font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Custom subtle darkroom scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #2D323E;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3F4656;
+}
+
+/* Custom range input styling for video scrubber */
+input[type="range"].studio-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].studio-scrubber::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #2D323E;
+}
+
+input[type="range"].studio-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #00E5B0;
+  margin-top: -5px;
+  box-shadow: 0 0 0 2px #0B0C0E;
+}
+
+input[type="range"].studio-scrubber::-moz-range-track {
+  height: 4px;
+  border-radius: 9999px;
+  background: #2D323E;
+}
+
+input[type="range"].studio-scrubber::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  border: 2px solid #0B0C0E;
+  background: #00E5B0;
+}
