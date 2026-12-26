@@ -121,7 +121,7 @@ function sanitizeProfileOverride(mode: PlatformMode, raw: unknown): SafeZoneProf
     id: typeof raw.id === 'string' ? raw.id : undefined,
     name: typeof raw.name === 'string' ? raw.name : undefined,
     slug: typeof raw.slug === 'string' && raw.slug.trim() ? raw.slug.trim() : mode.toLowerCase(),
-    version: typeof raw.version === 'string' && raw.version.trim() ? raw.version.trim() : '2026.12.1',
+    version: typeof raw.version === 'string' && raw.version.trim() ? raw.version.trim() : '2026.12.2',
     verifiedDate:
       typeof raw.verifiedDate === 'string' ? raw.verifiedDate : new Date().toISOString().slice(0, 10),
     confidence,

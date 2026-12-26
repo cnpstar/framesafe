@@ -147,7 +147,7 @@ data class StudioUiState(
     val useRealisticUiSkin: Boolean = false,
     val isFrameEditMode: Boolean = false,
     val registrySnapshot: RegistrySnapshot? = null,
-    val registryVersion: String = "2026.12.1",
+    val registryVersion: String = "2026.12.2",
     val registryUpdatedAt: String = "",
     val isCheckingRegistry: Boolean = false,
     val registrySyncMessage: String? = null,

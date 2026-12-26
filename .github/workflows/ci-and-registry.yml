@@ -14,13 +14,13 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Verify web and Android registries are byte-identical
         run: cmp -s public/profiles/safe-zone-registry.json app/src/main/assets/safe_zone_registry.json
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: 'npm'
@@ -40,6 +40,10 @@ jobs:
             'YOUTUBE_SHORTS',
             'YOUTUBE_SHORTS_AD',
             'SNAPCHAT_SPOTLIGHT',
+            'INSTAGRAM_STORIES',
+            'FACEBOOK_REELS',
+            'LINKEDIN_VERTICAL',
+            'X_VERTICAL',
           ];
           const validKinds = new Set([
             'TOP_PILL',
@@ -122,16 +126,16 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Run Android debug unit tests
         run: |

@@ -197,7 +197,7 @@ class RemoteProfileSyncTest {
         val snapshot = repo.loadBundledSnapshot()
         assertNotNull(snapshot)
         snapshot!!
-        assertEquals("2026.12.1", snapshot.registryVersion)
+        assertEquals("2026.12.2", snapshot.registryVersion)
         assertNotNull(snapshot.profilesByMode[PlatformMode.TIKTOK_ORGANIC])
         assertNotNull(snapshot.profilesByMode[PlatformMode.TIKTOK_AD])
         assertNotNull(snapshot.profilesByMode[PlatformMode.INSTAGRAM_REELS])

@@ -383,7 +383,7 @@ export async function exportAuditContactSheet(
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
   ctx.fillText(
-    `REGISTRY v${config.profile.version || '2026.12.1'} • ${EXPORT_WIDTH}×${EXPORT_HEIGHT} SPEC`,
+    `REGISTRY v${config.profile.version || '2026.12.2'} • ${EXPORT_WIDTH}×${EXPORT_HEIGHT} SPEC`,
     START_X,
     footerLineY + 42,
   );

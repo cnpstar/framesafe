@@ -841,7 +841,7 @@ fun PrivacySettingsBottomSheet(
     bracketStyle: com.cnpstar.framesafe.model.BracketStyle = com.cnpstar.framesafe.model.BracketStyle.VIEWFINDER,
     unitDisplayMode: com.cnpstar.framesafe.model.UnitDisplayMode = com.cnpstar.framesafe.model.UnitDisplayMode.PX,
     autoSyncEnabled: Boolean = true,
-    registryVersion: String = "2026.12.1",
+    registryVersion: String = "2026.12.2",
     registryUpdatedAt: String = "",
     isCheckingRegistry: Boolean = false,
     registrySyncMessage: String? = null,
