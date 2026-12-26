@@ -24,3 +24,6 @@ build/
 .antigravity/
 .aistudio/
 .vscode/
+
+node_modules/
+dist/

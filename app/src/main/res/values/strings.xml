@@ -217,4 +217,49 @@
     <string name="preset_margin_left">Left margin</string>
     <string name="preset_margin_right">Right margin</string>
     <string name="preset_saved_toast">Custom preset saved locally.</string>
+
+    <!-- FrameSafe 3.0: Personalization, Frame Editor, Living Registry & Calibration -->
+    <string name="label_safe_zone_box_pct">SAFE ZONE • %1$d%%×%2$d%%</string>
+    <string name="label_common_safe_zone_pct">COMMON SAFE BOX • %1$d%%×%2$d%%</string>
+    <string name="action_edit_frame">Edit Frame</string>
+    <string name="action_reset_override">Reset</string>
+    <string name="tip_edit_frame">Drag any border handle to fine-tune safe-zone margins live.</string>
+    <string name="settings_personalization_title">Personalization</string>
+    <string name="settings_accent_color_label">Safe-zone accent color</string>
+    <string name="settings_danger_opacity_label">Danger zone opacity</string>
+    <string name="settings_bracket_style_label">Bracket style</string>
+    <string name="bracket_style_viewfinder">Viewfinder</string>
+    <string name="bracket_style_full">Full</string>
+    <string name="bracket_style_corners">Corners</string>
+    <string name="settings_unit_display_label">Unit display</string>
+    <string name="unit_mode_px">PX</string>
+    <string name="unit_mode_pct" formatted="false">%</string>
+    <string name="settings_registry_title">Living Frame Registry &amp; Auto-Sync</string>
+    <string name="settings_registry_version">Version v%1$s</string>
+    <string name="settings_registry_version_date">Version v%1$s • Updated %2$s</string>
+    <string name="settings_auto_sync_label">Auto-sync</string>
+    <string name="action_check_ui_updates">Check for UI Updates</string>
+    <string name="action_apply_update">Apply Update</string>
+    <string name="action_calibrate_screenshots">Calibrate from 2 Screenshots</string>
+    <string name="settings_calibrate_hint">Pick 1 or 2 screenshots from the same app to detect live UI bounds locally on device.</string>
+    <string name="override_reset_toast">Safe-zone margins reset to registry defaults.</string>
+    <string name="registry_updated_toast">Registry updated. Your custom edge overrides were kept.</string>
+    <string name="calibration_applied_toast">Screenshot calibration applied to active platform.</string>
+    <string name="calibration_failed_toast">Could not read selected screenshots for calibration.</string>
+
+    <!-- FrameSafe 4.0: Device Variants, RTL Mirror, Realistic Skin, Auto-Fix & Box Text -->
+    <string name="device_variant_standard">9:16 Std</string>
+    <string name="device_variant_iphone_195_9">19.5:9 Island</string>
+    <string name="device_variant_android_20_9">20:9 Punch</string>
+    <string name="device_variant_expanded_caption">Long Caption</string>
+    <string name="device_variant_clean_mode">Clean Mode</string>
+    <string name="toggle_rtl_layout">RTL</string>
+    <string name="toggle_realistic_ui_skin">Real UI</string>
+    <string name="action_auto_fix_safe">Auto-Fix Safe</string>
+    <string name="action_edit_box_text">Edit Text</string>
+    <string name="dialog_edit_box_text_title">Edit Test Box Text</string>
+    <string name="dialog_edit_box_text_hint">Enter hook, caption, or brand text</string>
+    <string name="skin_label_creator">@creator</string>
+    <string name="skin_label_follow">Follow</string>
+    <string name="skin_label_cta">CTA</string>
 </resources>

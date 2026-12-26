@@ -64,6 +64,7 @@ import com.cnpstar.framesafe.model.PlacementBoxKind
 import com.cnpstar.framesafe.ui.components.AuditSheetExportSheet
 import com.cnpstar.framesafe.ui.components.BatchBundleExportSheet
 import com.cnpstar.framesafe.ui.components.CustomPresetEditorDialog
+import com.cnpstar.framesafe.ui.components.EditBoxTextDialog
 import com.cnpstar.framesafe.ui.components.ExportOptionsBottomSheet
 import com.cnpstar.framesafe.ui.components.ExportSuccessDialog
 import com.cnpstar.framesafe.ui.components.PrivacySettingsBottomSheet
@@ -96,6 +97,19 @@ fun FrameSafeScreen(
         onResult = { uri -> viewModel.onMediaPicked(uri) },
     )
 
+    val calibrationPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickMultipleVisualMedia(2),
+        onResult = { uris ->
+            if (uris.isNotEmpty()) {
+                viewModel.calibrateFromScreenshotUris(uris)
+            }
+        },
+    )
+
+    val safeAccentColor = remember(uiState.safeAccentHex) {
+        parseHexColor(uiState.safeAccentHex, SafeZoneMint)
+    }
+
     LaunchedEffect(uiState.snackbarNonce) {
         val msgRes = uiState.snackbarMessageRes ?: return@LaunchedEffect
         snackbarHostState.showSnackbar(resources.getString(msgRes))
@@ -118,12 +132,15 @@ fun FrameSafeScreen(
         uiState.activeExportSheet != null ||
         uiState.pendingProGate != null ||
         uiState.editingPreset != null ||
+        uiState.editingBoxTextId != null ||
         uiState.showAuditSheetDialog ||
         uiState.showBatchBundleDialog ||
-        uiState.exportState is ExportUiState.Success
+        uiState.exportState is ExportUiState.Success ||
+        uiState.isFrameEditMode
 
     BackHandler(enabled = hasActiveOverlayModal) {
         when {
+            uiState.editingBoxTextId != null -> viewModel.dismissEditBoxTextDialog()
             uiState.editingPreset != null -> viewModel.dismissCustomPresetEditor()
             uiState.activeExportSheet != null -> viewModel.dismissExportSheet()
             uiState.showAuditSheetDialog -> viewModel.dismissAuditSheetDialog()
@@ -131,6 +148,7 @@ fun FrameSafeScreen(
             uiState.pendingProGate != null -> viewModel.dismissProGateDialog()
             uiState.exportState is ExportUiState.Success -> viewModel.dismissExportSuccess()
             uiState.showSettingsSheet -> viewModel.dismissSettingsSheet()
+            uiState.isFrameEditMode -> viewModel.toggleFrameEditMode()
         }
     }
 
@@ -237,6 +255,15 @@ fun FrameSafeScreen(
                         onVideoProgressChanged = viewModel::updateVideoProgress,
                         onMediaLoaded = viewModel::onMediaLoadedSuccessfully,
                         onMediaLoadError = viewModel::onMediaLoadError,
+                        safeAccentColor = safeAccentColor,
+                        dangerOpacity = uiState.dangerOpacity,
+                        bracketStyle = uiState.bracketStyle,
+                        unitDisplayMode = uiState.unitDisplayMode,
+                        isFrameEditMode = uiState.isFrameEditMode,
+                        onEdgeRectChanged = viewModel::updateActivePlatformEdgeRect,
+                        deviceVariant = uiState.deviceVariant,
+                        isRtlLayout = uiState.isRtlLayout,
+                        useRealisticUiSkin = uiState.useRealisticUiSkin,
                         modifier = Modifier.weight(1.05f).fillMaxHeight(),
                     )
 
@@ -270,6 +297,17 @@ fun FrameSafeScreen(
                             onOpenExportSheet = viewModel::openExportSheet,
                             onOpenAuditSheet = viewModel::openAuditSheetDialog,
                             onOpenBatchBundle = viewModel::openBatchBundleDialog,
+                            onToggleFrameEditMode = viewModel::toggleFrameEditMode,
+                            onResetPlatformOverride = viewModel::resetActivePlatformOverride,
+                            onRegistryPillClick = {
+                                viewModel.openSettingsSheet()
+                                viewModel.checkRegistryUpdates()
+                            },
+                            onCycleDeviceVariant = viewModel::cycleDeviceVariant,
+                            onToggleRtlLayout = viewModel::toggleRtlLayout,
+                            onToggleRealisticUiSkin = viewModel::toggleRealisticUiSkin,
+                            onAutoFixSelectedBox = viewModel::autoFixSelectedBox,
+                            onEditSelectedBoxText = { viewModel.openEditBoxTextDialog() },
                             scrollControlsWithFixedBanner = true,
                         )
                     }
@@ -307,6 +345,15 @@ fun FrameSafeScreen(
                         onVideoProgressChanged = viewModel::updateVideoProgress,
                         onMediaLoaded = viewModel::onMediaLoadedSuccessfully,
                         onMediaLoadError = viewModel::onMediaLoadError,
+                        safeAccentColor = safeAccentColor,
+                        dangerOpacity = uiState.dangerOpacity,
+                        bracketStyle = uiState.bracketStyle,
+                        unitDisplayMode = uiState.unitDisplayMode,
+                        isFrameEditMode = uiState.isFrameEditMode,
+                        onEdgeRectChanged = viewModel::updateActivePlatformEdgeRect,
+                        deviceVariant = uiState.deviceVariant,
+                        isRtlLayout = uiState.isRtlLayout,
+                        useRealisticUiSkin = uiState.useRealisticUiSkin,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
                     )
 
@@ -336,6 +383,17 @@ fun FrameSafeScreen(
                         onOpenExportSheet = viewModel::openExportSheet,
                         onOpenAuditSheet = viewModel::openAuditSheetDialog,
                         onOpenBatchBundle = viewModel::openBatchBundleDialog,
+                        onToggleFrameEditMode = viewModel::toggleFrameEditMode,
+                        onResetPlatformOverride = viewModel::resetActivePlatformOverride,
+                        onRegistryPillClick = {
+                            viewModel.openSettingsSheet()
+                            viewModel.checkRegistryUpdates()
+                        },
+                        onCycleDeviceVariant = viewModel::cycleDeviceVariant,
+                        onToggleRtlLayout = viewModel::toggleRtlLayout,
+                        onToggleRealisticUiSkin = viewModel::toggleRealisticUiSkin,
+                        onAutoFixSelectedBox = viewModel::autoFixSelectedBox,
+                        onEditSelectedBoxText = { viewModel.openEditBoxTextDialog() },
                     )
                 }
             }
@@ -367,6 +425,15 @@ fun FrameSafeScreen(
             onSave = viewModel::saveCustomPreset,
             onDelete = viewModel::deleteCustomPreset,
             onDismiss = viewModel::dismissCustomPresetEditor,
+        )
+    }
+
+    // Lightweight Placement Box Custom Text Editor dialog
+    uiState.editingBox?.let { box ->
+        EditBoxTextDialog(
+            box = box,
+            onSave = { updatedText -> viewModel.updatePlacementBoxText(box.id, updatedText) },
+            onDismiss = viewModel::dismissEditBoxTextDialog,
         )
     }
 
@@ -468,9 +535,40 @@ fun FrameSafeScreen(
                 }
             },
             onDismiss = { viewModel.dismissSettingsSheet() },
+            safeAccentHex = uiState.safeAccentHex,
+            dangerOpacity = uiState.dangerOpacity,
+            bracketStyle = uiState.bracketStyle,
+            unitDisplayMode = uiState.unitDisplayMode,
+            autoSyncEnabled = uiState.autoSyncEnabled,
+            registryVersion = uiState.registryVersion,
+            registryUpdatedAt = uiState.registryUpdatedAt,
+            isCheckingRegistry = uiState.isCheckingRegistry,
+            registrySyncMessage = uiState.registrySyncMessage,
+            registrySyncError = uiState.registrySyncError,
+            pendingRegistryVersion = uiState.pendingRegistryUpdate?.registryVersion,
+            pendingRegistryDiffs = uiState.pendingRegistryDiffs,
+            calibrationSummary = uiState.lastCalibrationResult?.summary,
+            calibrationConfidence = uiState.lastCalibrationResult?.confidence,
+            isCalibrating = uiState.isCalibrating,
+            onSelectSafeAccentHex = viewModel::setSafeAccentHex,
+            onChangeDangerOpacity = viewModel::setDangerOpacity,
+            onSelectBracketStyle = viewModel::setBracketStyle,
+            onSelectUnitDisplayMode = viewModel::setUnitDisplayMode,
+            onToggleAutoSync = viewModel::setAutoSyncEnabled,
+            onCheckRegistryUpdates = { viewModel.checkRegistryUpdates() },
+            onApplyRegistryUpdate = viewModel::applyPendingRegistryUpdate,
+            onLaunchScreenshotCalibration = {
+                calibrationPickerLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                )
+            },
         )
     }
 }
+
+private fun parseHexColor(hex: String, fallback: androidx.compose.ui.graphics.Color): androidx.compose.ui.graphics.Color =
+    runCatching { androidx.compose.ui.graphics.Color(android.graphics.Color.parseColor(hex)) }
+        .getOrDefault(fallback)
 
 @Composable
 private fun StudioTopBar(

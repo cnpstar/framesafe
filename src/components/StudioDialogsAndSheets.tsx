@@ -1,8 +1,26 @@
-import { CheckCircle2, Download, Globe, Share2, Shield, Sparkles, X } from 'lucide-react';
+import {
+  CheckCircle2,
+  Download,
+  FileArchive,
+  FileCode,
+  Globe,
+  Share2,
+  Shield,
+  Sparkles,
+  X,
+} from 'lucide-react';
 import type { ExportResult } from '../export/pngExport';
 import type { AppLocale, AppStrings } from '../i18n/strings';
 
-interface ExportSuccessDialogProps {
+function formatBytes(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '0 B';
+  if (bytes < 1024) return `${bytes} B`;
+  const kb = bytes / 1024;
+  if (kb < 1024) return `${kb.toFixed(1)} KB`;
+  return `${(kb / 1024).toFixed(2)} MB`;
+}
+
+export interface ExportSuccessDialogProps {
   result: ExportResult;
   strings: AppStrings;
   onDownloadAgain: () => void;
@@ -18,13 +36,18 @@ export function ExportSuccessDialog({
   onDismiss,
 }: ExportSuccessDialogProps) {
   const canWebShare = typeof navigator !== 'undefined' && typeof navigator.share === 'function';
+  const isZip = result.format === 'zip';
+  const isSvg = result.format === 'svg';
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-xs"
       onClick={onDismiss}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={strings.exportSuccessTitle}
         className="w-full max-w-sm rounded-2xl border border-[#2D323E] bg-[#22262F] p-5 shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
@@ -33,30 +56,56 @@ export function ExportSuccessDialog({
           <h2 className="mt-2.5 text-[16px] font-semibold text-[#F4F6F9]">
             {strings.exportSuccessTitle}
           </h2>
+          <div className="mt-2 flex items-center gap-2 font-mono text-[10px]">
+            <span className="rounded-md border border-[#00E5B0]/50 bg-[#00E5B0]/14 px-2 py-0.5 font-bold text-[#00E5B0]">
+              {result.format.toUpperCase()}
+            </span>
+            <span className="rounded-md border border-[#2D323E] bg-[#14161A] px-2 py-0.5 font-semibold text-[#9BA3B0]">
+              {formatBytes(result.sizeBytes)}
+            </span>
+          </div>
         </div>
 
         {/* Preview thumbnail */}
         <div className="mt-3 flex justify-center">
-          <div
-            className="h-44 aspect-[9/16] overflow-hidden rounded-xl border border-[#2D323E]"
-            style={
-              result.isTransparentTemplate
-                ? {
-                    backgroundImage:
-                      'linear-gradient(45deg, #1A1D23 25%, transparent 25%), linear-gradient(-45deg, #1A1D23 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1A1D23 75%), linear-gradient(-45deg, transparent 75%, #1A1D23 75%)',
-                    backgroundSize: '16px 16px',
-                    backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
-                    backgroundColor: '#111318',
-                  }
-                : { backgroundColor: '#0B0C0E' }
-            }
-          >
-            <img
-              src={result.objectUrl}
-              alt={result.fileName}
-              className="h-full w-full object-contain"
-            />
-          </div>
+          {isZip ? (
+            <div className="flex h-36 w-full flex-col items-center justify-center gap-2 rounded-xl border border-[#2D323E] bg-[#14161A] px-4 text-center">
+              <FileArchive className="h-10 w-10 text-[#FFB703]" />
+              <div className="font-mono text-[11px] font-semibold text-[#F4F6F9]">
+                ZIP ARCHIVE READY
+              </div>
+              <div className="font-mono text-[10px] text-[#9BA3B0]">
+                {formatBytes(result.sizeBytes)}
+              </div>
+            </div>
+          ) : (
+            <div
+              className="relative h-48 aspect-[9/16] overflow-hidden rounded-xl border border-[#2D323E]"
+              style={
+                result.isTransparentTemplate
+                  ? {
+                      backgroundImage:
+                        'linear-gradient(45deg, #1A1D23 25%, transparent 25%), linear-gradient(-45deg, #1A1D23 25%, transparent 25%), linear-gradient(45deg, transparent 75%, #1A1D23 75%), linear-gradient(-45deg, transparent 75%, #1A1D23 75%)',
+                      backgroundSize: '16px 16px',
+                      backgroundPosition: '0 0, 0 8px, 8px -8px, -8px 0px',
+                      backgroundColor: '#111318',
+                    }
+                  : { backgroundColor: '#0B0C0E' }
+              }
+            >
+              <img
+                src={result.objectUrl}
+                alt={result.fileName}
+                className="h-full w-full object-contain"
+              />
+              {isSvg && (
+                <div className="absolute bottom-1.5 right-1.5 flex items-center gap-1 rounded bg-[#0B0C0E]/85 px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#7DD3FC]">
+                  <FileCode className="h-2.5 w-2.5" />
+                  SVG
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         <div className="mt-3 rounded-[10px] border border-[#2D323E] bg-[#1A1D23] p-3">
@@ -99,7 +148,7 @@ export function ExportSuccessDialog({
   );
 }
 
-interface PrivacySettingsSheetProps {
+export interface PrivacySettingsSheetProps {
   locale: AppLocale;
   strings: AppStrings;
   onChangeLocale: (locale: AppLocale) => void;
@@ -135,7 +184,6 @@ export function PrivacySettingsSheet({
           </button>
         </div>
 
-        {/* Language selector */}
         <div className="mt-4 flex items-center justify-between gap-3 rounded-[14px] border border-[#2D323E] bg-[#22262F] px-3.5 py-3">
           <div className="flex items-center gap-3 min-w-0">
             <Globe className="h-5 w-5 shrink-0 text-[#00E5B0]" />

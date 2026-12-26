@@ -1,6 +1,8 @@
 package com.cnpstar.framesafe.viewmodel
 
 import android.app.Application
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.net.Uri
 import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
@@ -10,7 +12,11 @@ import com.cnpstar.framesafe.data.CustomSafePreset
 import com.cnpstar.framesafe.data.MediaSpecInfo
 import com.cnpstar.framesafe.data.MediaSpecInspector
 import com.cnpstar.framesafe.data.PresetRepository
+import com.cnpstar.framesafe.data.ProfileEdgeDiff
+import com.cnpstar.framesafe.data.RegistrySnapshot
+import com.cnpstar.framesafe.data.RemoteProfileSyncRepository
 import com.cnpstar.framesafe.data.StudioPreferencesRepository
+import com.cnpstar.framesafe.data.SyncResult
 import com.cnpstar.framesafe.export.AuditSheetExporter
 import com.cnpstar.framesafe.export.ExportFormat
 import com.cnpstar.framesafe.export.ExportOverlayConfig
@@ -20,9 +26,12 @@ import com.cnpstar.framesafe.export.FrameCaptureException
 import com.cnpstar.framesafe.export.PngExportRepository
 import com.cnpstar.framesafe.export.ZipBundleExporter
 import com.cnpstar.framesafe.model.BoxCollisionResult
+import com.cnpstar.framesafe.model.BracketStyle
+import com.cnpstar.framesafe.model.CalibrationResult
 import com.cnpstar.framesafe.model.CollisionEngine
 import com.cnpstar.framesafe.model.ContrastAnalyzer
 import com.cnpstar.framesafe.model.ContrastResult
+import com.cnpstar.framesafe.model.DeviceVariant
 import com.cnpstar.framesafe.model.NormalizedRect
 import com.cnpstar.framesafe.model.OverlayVisualMode
 import com.cnpstar.framesafe.model.PlacementBoxKind
@@ -31,6 +40,11 @@ import com.cnpstar.framesafe.model.PlatformMode
 import com.cnpstar.framesafe.model.ReadabilityRating
 import com.cnpstar.framesafe.model.SafeZoneProfile
 import com.cnpstar.framesafe.model.SafeZoneProfiles
+import com.cnpstar.framesafe.model.ScreenshotCalibrator
+import com.cnpstar.framesafe.model.UnitDisplayMode
+import com.cnpstar.framesafe.model.applyEdgeMargins
+import com.cnpstar.framesafe.model.clampSafeRect
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,6 +53,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 sealed interface SelectedMedia {
     data object Sample : SelectedMedia
@@ -102,6 +117,7 @@ data class StudioUiState(
     val activeCustomPresetId: String? = null,
     val placementBoxes: List<PlacementTestBox> = emptyList(),
     val selectedBoxId: String? = null,
+    val editingBoxTextId: String? = null,
     val collisionResults: Map<String, BoxCollisionResult> = emptyMap(),
     val selectedBoxContrast: ContrastResult? = null,
     val mediaSpec: MediaSpecInfo? = null,
@@ -121,21 +137,106 @@ data class StudioUiState(
     val showAuditSheetDialog: Boolean = false,
     val showBatchBundleDialog: Boolean = false,
     val showSettingsSheet: Boolean = false,
+    val safeAccentHex: String = "#00E5B0",
+    val dangerOpacity: Float = 0.26f,
+    val bracketStyle: BracketStyle = BracketStyle.VIEWFINDER,
+    val unitDisplayMode: UnitDisplayMode = UnitDisplayMode.PX,
+    val autoSyncEnabled: Boolean = true,
+    val deviceVariant: DeviceVariant = DeviceVariant.STANDARD_9_16,
+    val isRtlLayout: Boolean = false,
+    val useRealisticUiSkin: Boolean = false,
+    val isFrameEditMode: Boolean = false,
+    val registrySnapshot: RegistrySnapshot? = null,
+    val registryVersion: String = "2026.12.1",
+    val registryUpdatedAt: String = "",
+    val isCheckingRegistry: Boolean = false,
+    val registrySyncMessage: String? = null,
+    val registrySyncError: Boolean = false,
+    val pendingRegistryUpdate: RegistrySnapshot? = null,
+    val pendingRegistryDiffs: List<ProfileEdgeDiff> = emptyList(),
+    val platformOverrides: Map<PlatformMode, NormalizedRect> = emptyMap(),
+    val lastCalibrationResult: CalibrationResult? = null,
+    val isCalibrating: Boolean = false,
     @StringRes val snackbarMessageRes: Int? = null,
     val snackbarNonce: Long = 0L,
 ) {
     val activeCustomPreset: CustomSafePreset?
         get() = customPresets.firstOrNull { it.id == activeCustomPresetId }
 
+    val activePlatformHasOverride: Boolean
+        get() = activePlatform != PlatformMode.CUSTOM_PRESET && platformOverrides.containsKey(activePlatform)
+
     val activeProfile: SafeZoneProfile
-        get() = if (activePlatform == PlatformMode.CUSTOM_PRESET) {
-            activeCustomPreset?.toSafeZoneProfile() ?: SafeZoneProfiles.commonAll
-        } else {
-            SafeZoneProfiles.forMode(activePlatform)
+        get() {
+            val base: SafeZoneProfile = run {
+                if (activePlatform == PlatformMode.CUSTOM_PRESET) {
+                    return@run activeCustomPreset?.toSafeZoneProfile() ?: SafeZoneProfiles.commonAll
+                }
+                if (registrySnapshot == null && platformOverrides.isEmpty()) {
+                    return@run SafeZoneProfiles.forMode(activePlatform)
+                }
+                if (activePlatform == PlatformMode.COMMON_ALL) {
+                    val coreModes = listOf(
+                        PlatformMode.TIKTOK_ORGANIC,
+                        PlatformMode.TIKTOK_AD,
+                        PlatformMode.INSTAGRAM_REELS,
+                        PlatformMode.YOUTUBE_SHORTS,
+                    )
+                    val resolvedCore = coreModes.map { mode ->
+                        val coreBase = registrySnapshot?.profilesByMode?.get(mode) ?: SafeZoneProfiles.forMode(mode)
+                        val ov = platformOverrides[mode]
+                        if (ov != null) {
+                            applyEdgeMargins(coreBase, ov.top, 1f - ov.bottom, ov.left, 1f - ov.right)
+                        } else {
+                            coreBase
+                        }
+                    }
+                    val commonLeft = resolvedCore.maxOf { it.safeRect.left }
+                    val commonTop = resolvedCore.maxOf { it.safeRect.top }
+                    val commonRight = resolvedCore.minOf { it.safeRect.right }
+                    val commonBottom = resolvedCore.minOf { it.safeRect.bottom }
+                    val commonRightTop = resolvedCore.minOf { it.rightColumnTop }
+                    val commonBase = registrySnapshot?.profilesByMode?.get(PlatformMode.COMMON_ALL) ?: SafeZoneProfiles.commonAll
+                    val intersected = applyEdgeMargins(
+                        base = commonBase,
+                        top = commonTop,
+                        bottom = 1f - commonBottom,
+                        left = commonLeft,
+                        right = 1f - commonRight,
+                        rightColTop = commonRightTop,
+                    )
+                    val commonOv = platformOverrides[PlatformMode.COMMON_ALL]
+                    return@run if (commonOv != null) {
+                        applyEdgeMargins(intersected, commonOv.top, 1f - commonOv.bottom, commonOv.left, 1f - commonOv.right)
+                    } else {
+                        intersected
+                    }
+                }
+                val baseProfile = registrySnapshot?.profilesByMode?.get(activePlatform) ?: SafeZoneProfiles.forMode(activePlatform)
+                val overrideRect = platformOverrides[activePlatform]
+                if (overrideRect != null) {
+                    applyEdgeMargins(
+                        base = baseProfile,
+                        top = overrideRect.top,
+                        bottom = 1f - overrideRect.bottom,
+                        left = overrideRect.left,
+                        right = 1f - overrideRect.right,
+                    )
+                } else {
+                    baseProfile
+                }
+            }
+            return SafeZoneProfiles.applyRtlMirror(
+                profile = SafeZoneProfiles.applyDeviceVariant(base, deviceVariant),
+                isRtl = isRtlLayout,
+            )
         }
 
     val selectedBox: PlacementTestBox?
         get() = placementBoxes.firstOrNull { it.id == selectedBoxId }
+
+    val editingBox: PlacementTestBox?
+        get() = placementBoxes.firstOrNull { it.id == editingBoxTextId }
 
     val prePublishAudit: PrePublishAuditState
         get() {
@@ -158,6 +259,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     private val preferencesRepository = StudioPreferencesRepository(application)
     private val presetRepository = PresetRepository(application)
+    private val remoteProfileSyncRepository = RemoteProfileSyncRepository(application)
     private val mediaSpecInspector = MediaSpecInspector(application)
     private val exportRepository = PngExportRepository(application)
     private val auditSheetExporter = AuditSheetExporter(application, exportRepository)
@@ -166,6 +268,7 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private var previousValidMedia: SelectedMedia = SelectedMedia.Sample
     private var contrastJob: Job? = null
     private var specJob: Job? = null
+    private var overridePersistJob: Job? = null
     private var lastContrastPositionBucket: Long = -1L
 
     private val _uiState = MutableStateFlow(StudioUiState())
@@ -174,18 +277,42 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     init {
         viewModelScope.launch {
             val saved = preferencesRepository.preferencesFlow.first()
-            _uiState.update {
-                it.copy(
-                    activePlatform = saved.lastFreePlatform,
-                    showUiSimulation = saved.showUiSimulation,
-                    visualMode = saved.visualMode,
-                    showFeed45Guide = saved.showFeed45Guide,
-                    showGrid34Guide = saved.showGrid34Guide,
-                    showCenterAxis = saved.showCenterAxis,
-                    fillViewport = saved.fillViewport,
-                    showFirstRunTip = !saved.hasSeenFirstRunTip,
-                    mediaSpec = mediaSpecInspector.inspectSample(),
+            val initialSnapshot = remoteProfileSyncRepository.loadInitialSnapshot()
+            _uiState.update { current ->
+                recomputeCollisions(
+                    current.copy(
+                        activePlatform = saved.lastFreePlatform,
+                        showUiSimulation = saved.showUiSimulation,
+                        visualMode = saved.visualMode,
+                        showFeed45Guide = saved.showFeed45Guide,
+                        showGrid34Guide = saved.showGrid34Guide,
+                        showCenterAxis = saved.showCenterAxis,
+                        fillViewport = saved.fillViewport,
+                        showFirstRunTip = !saved.hasSeenFirstRunTip,
+                        safeAccentHex = saved.safeAccentHex,
+                        dangerOpacity = saved.dangerOpacity,
+                        bracketStyle = saved.bracketStyle,
+                        unitDisplayMode = saved.unitDisplayMode,
+                        autoSyncEnabled = saved.autoSyncEnabled,
+                        deviceVariant = saved.deviceVariant,
+                        isRtlLayout = saved.isRtlLayout,
+                        useRealisticUiSkin = saved.useRealisticUiSkin,
+                        registrySnapshot = initialSnapshot,
+                        registryVersion = initialSnapshot?.registryVersion ?: current.registryVersion,
+                        registryUpdatedAt = initialSnapshot?.updatedAt.orEmpty(),
+                        mediaSpec = mediaSpecInspector.inspectSample(),
+                    ),
                 )
+            }
+            if (saved.autoSyncEnabled && initialSnapshot?.remoteFeedUrl?.startsWith("https://") == true) {
+                checkRegistryUpdates(silentIfNoUpdateOrError = true)
+            }
+        }
+        viewModelScope.launch {
+            remoteProfileSyncRepository.platformOverridesFlow.collect { overrides ->
+                _uiState.update { current ->
+                    recomputeCollisions(current.copy(platformOverrides = overrides))
+                }
             }
         }
         viewModelScope.launch {
@@ -604,10 +731,67 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
             it.copy(
                 placementBoxes = emptyList(),
                 selectedBoxId = null,
+                editingBoxTextId = null,
                 collisionResults = emptyMap(),
                 selectedBoxContrast = null,
             )
         }
+    }
+
+    fun autoFixSelectedBox() {
+        val current = _uiState.value
+        val box = current.selectedBox ?: return
+        val fixedRect = CollisionEngine.autoFixBoxToSafeZone(
+            box = box,
+            profile = current.activeProfile,
+            showFeed45Guide = current.showFeed45Guide,
+            showGrid34Guide = current.showGrid34Guide,
+            showDeviceCrop = current.showDeviceCrop,
+        )
+        updatePlacementBoxRect(box.id, fixedRect)
+    }
+
+    fun openEditBoxTextDialog(boxId: String? = _uiState.value.selectedBoxId) {
+        if (boxId == null) return
+        if (_uiState.value.placementBoxes.none { it.id == boxId }) return
+        _uiState.update { it.copy(editingBoxTextId = boxId) }
+    }
+
+    fun dismissEditBoxTextDialog() {
+        _uiState.update { it.copy(editingBoxTextId = null) }
+    }
+
+    fun updatePlacementBoxText(boxId: String, newText: String?) {
+        val cleaned = newText?.trim()?.takeIf { it.isNotEmpty() }
+        _uiState.update { current ->
+            val updated = current.placementBoxes.map { box ->
+                if (box.id == boxId) box.copy(customText = cleaned) else box
+            }
+            current.copy(
+                placementBoxes = updated,
+                editingBoxTextId = null,
+            )
+        }
+    }
+
+    // ---- FrameSafe 4.0: Device Variants, RTL Mirror & Realistic UI Skin ----
+
+    fun cycleDeviceVariant() {
+        val next = _uiState.value.deviceVariant.next()
+        _uiState.update { recomputeCollisions(it.copy(deviceVariant = next)) }
+        viewModelScope.launch { preferencesRepository.saveDeviceVariant(next) }
+    }
+
+    fun toggleRtlLayout() {
+        val next = !_uiState.value.isRtlLayout
+        _uiState.update { recomputeCollisions(it.copy(isRtlLayout = next)) }
+        viewModelScope.launch { preferencesRepository.saveIsRtlLayout(next) }
+    }
+
+    fun toggleRealisticUiSkin() {
+        val next = !_uiState.value.useRealisticUiSkin
+        _uiState.update { it.copy(useRealisticUiSkin = next) }
+        viewModelScope.launch { preferencesRepository.saveUseRealisticUiSkin(next) }
     }
 
     // ---- Export Sheets & Actions ----
@@ -735,6 +919,260 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(showSettingsSheet = false) }
     }
 
+    // ---- FrameSafe 3.0: Personalization ----
+
+    fun setSafeAccentHex(hex: String) {
+        if (hex.isBlank()) return
+        _uiState.update { it.copy(safeAccentHex = hex) }
+        viewModelScope.launch { preferencesRepository.saveSafeAccentHex(hex) }
+    }
+
+    fun setDangerOpacity(opacity: Float) {
+        val clamped = opacity.coerceIn(0.15f, 0.55f)
+        _uiState.update { it.copy(dangerOpacity = clamped) }
+        viewModelScope.launch { preferencesRepository.saveDangerOpacity(clamped) }
+    }
+
+    fun setBracketStyle(style: BracketStyle) {
+        _uiState.update { it.copy(bracketStyle = style) }
+        viewModelScope.launch { preferencesRepository.saveBracketStyle(style) }
+    }
+
+    fun setUnitDisplayMode(mode: UnitDisplayMode) {
+        _uiState.update { it.copy(unitDisplayMode = mode) }
+        viewModelScope.launch { preferencesRepository.saveUnitDisplayMode(mode) }
+    }
+
+    fun setAutoSyncEnabled(enabled: Boolean) {
+        _uiState.update { it.copy(autoSyncEnabled = enabled) }
+        viewModelScope.launch { preferencesRepository.saveAutoSyncEnabled(enabled) }
+    }
+
+    // ---- FrameSafe 3.0: Live Frame Edge Editing & Per-Platform Overrides ----
+
+    fun toggleFrameEditMode() {
+        val current = _uiState.value
+        if (current.activePlatform == PlatformMode.CUSTOM_PRESET) return
+        _uiState.update { it.copy(isFrameEditMode = !it.isFrameEditMode, showDangerHeatmap = false) }
+    }
+
+    fun updateActivePlatformEdgeRect(newRect: NormalizedRect) {
+        val activeMode = _uiState.value.activePlatform
+        if (activeMode == PlatformMode.CUSTOM_PRESET) return
+        val clamped = clampSafeRect(newRect)
+        _uiState.update { current ->
+            val updatedOverrides = current.platformOverrides.toMutableMap().apply {
+                put(activeMode, clamped)
+            }
+            recomputeCollisions(current.copy(platformOverrides = updatedOverrides))
+        }
+        overridePersistJob?.cancel()
+        overridePersistJob = viewModelScope.launch {
+            delay(180L)
+            remoteProfileSyncRepository.savePlatformOverride(activeMode, clamped)
+        }
+    }
+
+    fun resetActivePlatformOverride() {
+        val activeMode = _uiState.value.activePlatform
+        if (activeMode == PlatformMode.CUSTOM_PRESET) return
+        overridePersistJob?.cancel()
+        _uiState.update { current ->
+            val updatedOverrides = current.platformOverrides.toMutableMap().apply {
+                remove(activeMode)
+            }
+            recomputeCollisions(
+                current.copy(
+                    platformOverrides = updatedOverrides,
+                    snackbarMessageRes = R.string.override_reset_toast,
+                    snackbarNonce = current.snackbarNonce + 1L,
+                ),
+            )
+        }
+        viewModelScope.launch { remoteProfileSyncRepository.clearPlatformOverride(activeMode) }
+    }
+
+    // ---- FrameSafe 3.0: Living Frame Registry & Auto-Sync ----
+
+    fun checkRegistryUpdates(silentIfNoUpdateOrError: Boolean = false) {
+        val currentState = _uiState.value
+        if (currentState.isCheckingRegistry) return
+
+        val baseline = currentState.registrySnapshot ?: RegistrySnapshot(
+            registryVersion = currentState.registryVersion,
+            updatedAt = currentState.registryUpdatedAt,
+            remoteFeedUrl = DEFAULT_REGISTRY_FEED_URL,
+            changelog = emptyList(),
+            profilesByMode = PlatformMode.entries
+                .filter { it != PlatformMode.CUSTOM_PRESET }
+                .associateWith { SafeZoneProfiles.forMode(it) },
+        )
+        val feedUrl = baseline.remoteFeedUrl.ifBlank { DEFAULT_REGISTRY_FEED_URL }
+
+        if (!silentIfNoUpdateOrError) {
+            _uiState.update {
+                it.copy(
+                    isCheckingRegistry = true,
+                    registrySyncMessage = null,
+                    registrySyncError = false,
+                )
+            }
+        } else {
+            _uiState.update { it.copy(isCheckingRegistry = true) }
+        }
+
+        viewModelScope.launch {
+            val result = remoteProfileSyncRepository.checkForUpdates(feedUrl, baseline)
+            when (result.status) {
+                SyncResult.Status.UP_TO_DATE -> {
+                    _uiState.update {
+                        it.copy(
+                            isCheckingRegistry = false,
+                            pendingRegistryUpdate = null,
+                            pendingRegistryDiffs = emptyList(),
+                            registrySyncError = false,
+                            registrySyncMessage = if (silentIfNoUpdateOrError) {
+                                it.registrySyncMessage
+                            } else {
+                                "Up to date (v${result.currentVersion})"
+                            },
+                        )
+                    }
+                }
+
+                SyncResult.Status.UPDATE_AVAILABLE -> {
+                    val changedCount = result.diffs.count { it.hasChanges }
+                    _uiState.update {
+                        it.copy(
+                            isCheckingRegistry = false,
+                            pendingRegistryUpdate = result.snapshot,
+                            pendingRegistryDiffs = result.diffs,
+                            registrySyncError = false,
+                            registrySyncMessage = "Update v${result.remoteVersion} available ($changedCount profile(s) changed).",
+                        )
+                    }
+                }
+
+                SyncResult.Status.ERROR -> {
+                    _uiState.update {
+                        it.copy(
+                            isCheckingRegistry = false,
+                            registrySyncError = !silentIfNoUpdateOrError,
+                            registrySyncMessage = if (silentIfNoUpdateOrError) {
+                                it.registrySyncMessage
+                            } else {
+                                "Sync check failed: ${result.errorMessage ?: "offline"}"
+                            },
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    fun applyPendingRegistryUpdate() {
+        val pending = _uiState.value.pendingRegistryUpdate ?: return
+        viewModelScope.launch {
+            remoteProfileSyncRepository.saveCachedRegistry(pending)
+            _uiState.update { current ->
+                recomputeCollisions(
+                    current.copy(
+                        registrySnapshot = pending,
+                        registryVersion = pending.registryVersion,
+                        registryUpdatedAt = pending.updatedAt,
+                        pendingRegistryUpdate = null,
+                        pendingRegistryDiffs = emptyList(),
+                        registrySyncError = false,
+                        registrySyncMessage = "Applied v${pending.registryVersion}. User overrides preserved.",
+                        snackbarMessageRes = R.string.registry_updated_toast,
+                        snackbarNonce = current.snackbarNonce + 1L,
+                    ),
+                )
+            }
+        }
+    }
+
+    // ---- FrameSafe 3.0: On-Device Screenshot Calibration ----
+
+    fun applyCalibratedRect(result: CalibrationResult) {
+        val targetMode = if (_uiState.value.activePlatform == PlatformMode.CUSTOM_PRESET) {
+            PlatformMode.TIKTOK_ORGANIC
+        } else {
+            _uiState.value.activePlatform
+        }
+        val clamped = clampSafeRect(result.safeRect)
+        _uiState.update { current ->
+            val updatedOverrides = current.platformOverrides.toMutableMap().apply {
+                put(targetMode, clamped)
+            }
+            recomputeCollisions(
+                current.copy(
+                    activePlatform = targetMode,
+                    platformOverrides = updatedOverrides,
+                    lastCalibrationResult = result,
+                    isCalibrating = false,
+                    snackbarMessageRes = R.string.calibration_applied_toast,
+                    snackbarNonce = current.snackbarNonce + 1L,
+                ),
+            )
+        }
+        viewModelScope.launch {
+            remoteProfileSyncRepository.savePlatformOverride(targetMode, clamped)
+        }
+    }
+
+    fun calibrateFromScreenshotUris(uris: List<Uri>) {
+        if (uris.isEmpty()) return
+        _uiState.update { it.copy(isCalibrating = true) }
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                val bitmaps = uris.take(2).mapNotNull { decodeSampledBitmap(it) }
+                try {
+                    when {
+                        bitmaps.size >= 2 -> ScreenshotCalibrator.calibrateBitmaps(bitmaps[0], bitmaps[1])
+                        bitmaps.size == 1 -> ScreenshotCalibrator.calibrateSingleBitmap(bitmaps[0])
+                        else -> null
+                    }
+                } finally {
+                    bitmaps.forEach { bmp ->
+                        if (!bmp.isRecycled) bmp.recycle()
+                    }
+                }
+            }
+            if (result != null) {
+                applyCalibratedRect(result)
+            } else {
+                _uiState.update {
+                    it.copy(
+                        isCalibrating = false,
+                        snackbarMessageRes = R.string.calibration_failed_toast,
+                        snackbarNonce = it.snackbarNonce + 1L,
+                    )
+                }
+            }
+        }
+    }
+
+    private fun decodeSampledBitmap(uri: Uri): Bitmap? = runCatching {
+        val resolver = getApplication<Application>().contentResolver
+        val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, bounds)
+        }
+        var sample = 1
+        val maxDim = 720
+        while (bounds.outWidth / sample > maxDim || bounds.outHeight / sample > maxDim) {
+            sample *= 2
+        }
+        val opts = BitmapFactory.Options().apply {
+            inSampleSize = sample
+            inPreferredConfig = Bitmap.Config.ARGB_8888
+        }
+        resolver.openInputStream(uri)?.use { stream ->
+            BitmapFactory.decodeStream(stream, null, opts)
+        }
+    }.getOrNull()
+
     fun showSnackbar(@StringRes messageRes: Int) {
         _uiState.update {
             it.copy(
@@ -853,5 +1291,10 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
                 snackbarNonce = it.snackbarNonce + 1L,
             )
         }
+    }
+
+    companion object {
+        const val DEFAULT_REGISTRY_FEED_URL =
+            "https://raw.githubusercontent.com/cnpstar/framesafe/main/public/profiles/safe-zone-registry.json"
     }
 }

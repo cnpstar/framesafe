@@ -1,1 +1,6 @@
-{"name":"FrameSafe","description":"Offline 9:16 safe-zone previewer for TikTok, Instagram Reels, and YouTube Shorts with 1080x1920 transparent PNG guide template export.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
+{
+  "name": "FrameSafe",
+  "description": "FrameSafe 4.0 — Living 9:16 Safe Zone Studio for 12 platforms (TikTok, Reels, Shorts, Stories, FB Reels, LinkedIn, X, Spotlight) with SRT/VTT subtitle collision lab, real UI skins, device variants, RTL flip, temporal & audio hook scan, 4K/NLE/video export, batch QA & live registry sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

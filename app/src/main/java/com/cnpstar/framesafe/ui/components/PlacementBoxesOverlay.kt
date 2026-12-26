@@ -156,8 +156,9 @@ fun PlacementBoxesOverlay(
                     PlacementBoxKind.CAPTION_BLOCK -> stringResource(R.string.box_caption_sample)
                     PlacementBoxKind.BRAND_LOGO -> stringResource(R.string.box_logo_sample)
                 }
+                val displayText = box.customText?.takeIf { it.isNotBlank() } ?: sampleText
                 Text(
-                    text = sampleText,
+                    text = displayText,
                     style = if (box.kind == PlacementBoxKind.HOOK_TITLE) {
                         MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                     } else {

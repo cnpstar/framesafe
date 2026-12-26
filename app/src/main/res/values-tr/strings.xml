@@ -217,4 +217,49 @@
     <string name="preset_margin_left">Sol boşluk</string>
     <string name="preset_margin_right">Sağ boşluk</string>
     <string name="preset_saved_toast">Özel preset cihaza kaydedildi.</string>
+
+    <!-- FrameSafe 3.0: Personalization, Frame Editor, Living Registry & Calibration -->
+    <string name="label_safe_zone_box_pct">GÜVENLİ ALAN • %1$d%%×%2$d%%</string>
+    <string name="label_common_safe_zone_pct">ORTAK GÜVENLİ KUTU • %1$d%%×%2$d%%</string>
+    <string name="action_edit_frame">Çerçeve Düzenle</string>
+    <string name="action_reset_override">Sıfırla</string>
+    <string name="tip_edit_frame">Güvenli alan kenarlarını canlı ayarlamak için kenar tutamaçlarını sürükleyin.</string>
+    <string name="settings_personalization_title">Kişiselleştirme</string>
+    <string name="settings_accent_color_label">Güvenli alan vurgu rengi</string>
+    <string name="settings_danger_opacity_label">Tehlike alanı opaklığı</string>
+    <string name="settings_bracket_style_label">Köşe çizgi stili</string>
+    <string name="bracket_style_viewfinder">Vizör</string>
+    <string name="bracket_style_full">Tam Kutu</string>
+    <string name="bracket_style_corners">Köşeler</string>
+    <string name="settings_unit_display_label">Birim gösterimi</string>
+    <string name="unit_mode_px">PX</string>
+    <string name="unit_mode_pct" formatted="false">%</string>
+    <string name="settings_registry_title">Canlı Çerçeve Kaydı ve Oto-Senk</string>
+    <string name="settings_registry_version">Sürüm v%1$s</string>
+    <string name="settings_registry_version_date">Sürüm v%1$s • %2$s</string>
+    <string name="settings_auto_sync_label">Oto-senk</string>
+    <string name="action_check_ui_updates">Arayüz Güncellemelerini Kontrol Et</string>
+    <string name="action_apply_update">Güncellemeyi Uygula</string>
+    <string name="action_calibrate_screenshots">2 Ekran Görüntüsünden Kalibre Et</string>
+    <string name="settings_calibrate_hint">Canlı arayüz sınırlarını cihaz içinde bulmak için aynı uygulamadan 1 veya 2 ekran görüntüsü seçin.</string>
+    <string name="override_reset_toast">Güvenli alan kenarları varsayılana sıfırlandı.</string>
+    <string name="registry_updated_toast">Kayıt güncellendi. Özel kenar ayarlarınız korundu.</string>
+    <string name="calibration_applied_toast">Ekran görüntüsü kalibrasyonu aktif platforma uygulandı.</string>
+    <string name="calibration_failed_toast">Kalibrasyon için seçilen ekran görüntüleri okunamadı.</string>
+
+    <!-- FrameSafe 4.0: Device Variants, RTL Mirror, Realistic Skin, Auto-Fix & Box Text -->
+    <string name="device_variant_standard">9:16 Std</string>
+    <string name="device_variant_iphone_195_9">19.5:9 Ada</string>
+    <string name="device_variant_android_20_9">20:9 Delik</string>
+    <string name="device_variant_expanded_caption">Uzun Açıklama</string>
+    <string name="device_variant_clean_mode">Temiz Mod</string>
+    <string name="toggle_rtl_layout">RTL</string>
+    <string name="toggle_realistic_ui_skin">Gerçek Arayüz</string>
+    <string name="action_auto_fix_safe">Otomatik Düzelt</string>
+    <string name="action_edit_box_text">Metni Düzenle</string>
+    <string name="dialog_edit_box_text_title">Test Kutusu Metnini Düzenle</string>
+    <string name="dialog_edit_box_text_hint">Hook, altyazı veya marka metni girin</string>
+    <string name="skin_label_creator">@icerik</string>
+    <string name="skin_label_follow">Takip Et</string>
+    <string name="skin_label_cta">CTA</string>
 </resources>

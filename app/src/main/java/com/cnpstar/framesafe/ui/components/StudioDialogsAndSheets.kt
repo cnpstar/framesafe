@@ -66,6 +66,8 @@ import com.cnpstar.framesafe.data.CustomSafePreset
 import com.cnpstar.framesafe.export.ExportDestination
 import com.cnpstar.framesafe.export.ExportFormat
 import com.cnpstar.framesafe.export.ExportResult
+import com.cnpstar.framesafe.model.PlacementBoxKind
+import com.cnpstar.framesafe.model.PlacementTestBox
 import com.cnpstar.framesafe.model.PlatformMode
 import com.cnpstar.framesafe.ui.theme.DangerCoral
 import com.cnpstar.framesafe.ui.theme.SafeZoneMint
@@ -77,6 +79,68 @@ import com.cnpstar.framesafe.ui.theme.StudioSurfaceElevated
 import com.cnpstar.framesafe.viewmodel.ExportSheetMode
 import java.util.Locale
 import kotlin.math.roundToInt
+
+@Composable
+fun EditBoxTextDialog(
+    box: PlacementTestBox,
+    onSave: (String?) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var text by remember(box.id, box.customText) { mutableStateOf(box.customText.orEmpty()) }
+    val placeholderRes = when (box.kind) {
+        PlacementBoxKind.HOOK_TITLE -> R.string.box_hook_sample
+        PlacementBoxKind.CAPTION_BLOCK -> R.string.box_caption_sample
+        PlacementBoxKind.BRAND_LOGO -> R.string.box_logo_sample
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = StudioSurfaceElevated,
+        title = {
+            Text(
+                text = stringResource(R.string.dialog_edit_box_text_title),
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it.take(120) },
+                minLines = 2,
+                maxLines = 3,
+                label = { Text(text = stringResource(R.string.dialog_edit_box_text_hint)) },
+                placeholder = { Text(text = stringResource(placeholderRes)) },
+                modifier = Modifier.fillMaxWidth().testTag("edit_box_text_input"),
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = { onSave(text.trim().takeIf { it.isNotEmpty() }) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = SafeZoneMint,
+                    contentColor = StudioOnPrimary,
+                ),
+                modifier = Modifier.testTag("edit_box_text_save_button"),
+            ) {
+                Text(text = stringResource(R.string.action_save), maxLines = 1)
+            }
+        },
+        dismissButton = {
+            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (text.isNotEmpty()) {
+                    TextButton(onClick = { onSave(null) }) {
+                        Text(text = stringResource(R.string.action_reset_override), maxLines = 1)
+                    }
+                }
+                TextButton(onClick = onDismiss) {
+                    Text(text = stringResource(R.string.action_cancel), maxLines = 1)
+                }
+            }
+        },
+    )
+}
 
 @Composable
 fun SessionProUnlockDialog(
@@ -772,8 +836,40 @@ fun PrivacySettingsBottomSheet(
     isPrivacyOptionsRequired: Boolean,
     onOpenPrivacyOptions: () -> Unit,
     onDismiss: () -> Unit,
+    safeAccentHex: String = "#00E5B0",
+    dangerOpacity: Float = 0.26f,
+    bracketStyle: com.cnpstar.framesafe.model.BracketStyle = com.cnpstar.framesafe.model.BracketStyle.VIEWFINDER,
+    unitDisplayMode: com.cnpstar.framesafe.model.UnitDisplayMode = com.cnpstar.framesafe.model.UnitDisplayMode.PX,
+    autoSyncEnabled: Boolean = true,
+    registryVersion: String = "2026.12.1",
+    registryUpdatedAt: String = "",
+    isCheckingRegistry: Boolean = false,
+    registrySyncMessage: String? = null,
+    registrySyncError: Boolean = false,
+    pendingRegistryVersion: String? = null,
+    pendingRegistryDiffs: List<com.cnpstar.framesafe.data.ProfileEdgeDiff> = emptyList(),
+    calibrationSummary: String? = null,
+    calibrationConfidence: Int? = null,
+    isCalibrating: Boolean = false,
+    onSelectSafeAccentHex: (String) -> Unit = {},
+    onChangeDangerOpacity: (Float) -> Unit = {},
+    onSelectBracketStyle: (com.cnpstar.framesafe.model.BracketStyle) -> Unit = {},
+    onSelectUnitDisplayMode: (com.cnpstar.framesafe.model.UnitDisplayMode) -> Unit = {},
+    onToggleAutoSync: (Boolean) -> Unit = {},
+    onCheckRegistryUpdates: () -> Unit = {},
+    onApplyRegistryUpdate: () -> Unit = {},
+    onLaunchScreenshotCalibration: () -> Unit = {},
 ) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val accentSwatches = remember {
+        listOf(
+            "#00E5B0" to androidx.compose.ui.graphics.Color(0xFF00E5B0),
+            "#38BDF8" to androidx.compose.ui.graphics.Color(0xFF38BDF8),
+            "#A3E635" to androidx.compose.ui.graphics.Color(0xFFA3E635),
+            "#FFB703" to androidx.compose.ui.graphics.Color(0xFFFFB703),
+            "#F8FAFC" to androidx.compose.ui.graphics.Color(0xFFF8FAFC),
+        )
+    }
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -783,6 +879,7 @@ fun PrivacySettingsBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
                 .navigationBarsPadding()
                 .padding(horizontal = 20.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -793,6 +890,329 @@ fun PrivacySettingsBottomSheet(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
+
+            // ---- Personalization Section ----
+            Surface(
+                color = StudioSurfaceElevated,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, StudioBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.settings_personalization_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = SafeZoneMint,
+                    )
+
+                    Text(
+                        text = stringResource(R.string.settings_accent_color_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        accentSwatches.forEach { (hex, color) ->
+                            val selected = safeAccentHex.equals(hex, ignoreCase = true)
+                            Surface(
+                                color = color,
+                                shape = androidx.compose.foundation.shape.CircleShape,
+                                border = BorderStroke(
+                                    width = if (selected) 2.5.dp else 1.dp,
+                                    color = if (selected) androidx.compose.ui.graphics.Color.White else StudioBorder,
+                                ),
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .clip(androidx.compose.foundation.shape.CircleShape)
+                                    .clickable { onSelectSafeAccentHex(hex) }
+                                    .testTag("accent_swatch_${hex.removePrefix("#").lowercase(Locale.US)}"),
+                            ) {
+                                if (selected) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.CheckCircle,
+                                        contentDescription = hex,
+                                        tint = StudioOnPrimary,
+                                        modifier = Modifier.padding(6.dp),
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Column {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_danger_opacity_label),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Text(
+                                text = "${(dangerOpacity * 100f).roundToInt()}%",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SafeZoneMint,
+                            )
+                        }
+                        Slider(
+                            value = dangerOpacity.coerceIn(0.15f, 0.55f),
+                            onValueChange = onChangeDangerOpacity,
+                            valueRange = 0.15f..0.55f,
+                            colors = SliderDefaults.colors(
+                                thumbColor = SafeZoneMint,
+                                activeTrackColor = SafeZoneMint,
+                            ),
+                            modifier = Modifier.height(28.dp).testTag("danger_opacity_slider"),
+                        )
+                    }
+
+                    Text(
+                        text = stringResource(R.string.settings_bracket_style_label),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        val styles = listOf(
+                            com.cnpstar.framesafe.model.BracketStyle.VIEWFINDER to R.string.bracket_style_viewfinder,
+                            com.cnpstar.framesafe.model.BracketStyle.FULL_BOX to R.string.bracket_style_full,
+                            com.cnpstar.framesafe.model.BracketStyle.CORNERS to R.string.bracket_style_corners,
+                        )
+                        styles.forEach { (style, labelRes) ->
+                            val selected = bracketStyle == style
+                            SettingsSegmentedPill(
+                                label = stringResource(labelRes),
+                                selected = selected,
+                                onClick = { onSelectBracketStyle(style) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.settings_unit_display_label),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            SettingsSegmentedPill(
+                                label = stringResource(R.string.unit_mode_px),
+                                selected = unitDisplayMode == com.cnpstar.framesafe.model.UnitDisplayMode.PX,
+                                onClick = { onSelectUnitDisplayMode(com.cnpstar.framesafe.model.UnitDisplayMode.PX) },
+                            )
+                            SettingsSegmentedPill(
+                                label = stringResource(R.string.unit_mode_pct),
+                                selected = unitDisplayMode == com.cnpstar.framesafe.model.UnitDisplayMode.PCT,
+                                onClick = { onSelectUnitDisplayMode(com.cnpstar.framesafe.model.UnitDisplayMode.PCT) },
+                            )
+                        }
+                    }
+                }
+            }
+
+            // ---- Living Frame Registry & Auto-Sync Section ----
+            Surface(
+                color = StudioSurfaceElevated,
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, StudioBorder),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.settings_registry_title),
+                                style = MaterialTheme.typography.titleSmall,
+                                color = SafeZoneMint,
+                            )
+                            Text(
+                                text = if (registryUpdatedAt.isNotBlank()) {
+                                    stringResource(
+                                        R.string.settings_registry_version_date,
+                                        registryVersion,
+                                        registryUpdatedAt.substringBefore("T"),
+                                    )
+                                } else {
+                                    stringResource(R.string.settings_registry_version, registryVersion)
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        ) {
+                            Text(
+                                text = stringResource(R.string.settings_auto_sync_label),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            Switch(
+                                checked = autoSyncEnabled,
+                                onCheckedChange = onToggleAutoSync,
+                                colors = SwitchDefaults.colors(
+                                    checkedThumbColor = StudioOnPrimary,
+                                    checkedTrackColor = SafeZoneMint,
+                                ),
+                                modifier = Modifier.testTag("auto_sync_switch"),
+                            )
+                        }
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedButton(
+                            enabled = !isCheckingRegistry,
+                            onClick = onCheckRegistryUpdates,
+                            border = BorderStroke(1.dp, SafeZoneMint.copy(alpha = 0.6f)),
+                            modifier = Modifier.weight(1f).heightIn(min = 42.dp).testTag("check_registry_updates_button"),
+                        ) {
+                            if (isCheckingRegistry) {
+                                androidx.compose.material3.CircularProgressIndicator(
+                                    strokeWidth = 2.dp,
+                                    color = SafeZoneMint,
+                                    modifier = Modifier.size(16.dp),
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                            }
+                            Text(
+                                text = stringResource(R.string.action_check_ui_updates),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SafeZoneMint,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+
+                        if (pendingRegistryVersion != null) {
+                            Button(
+                                onClick = onApplyRegistryUpdate,
+                                colors = ButtonDefaults.buttonColors(
+                                    containerColor = SafeZoneMint,
+                                    contentColor = StudioOnPrimary,
+                                ),
+                                modifier = Modifier.heightIn(min = 42.dp).testTag("apply_registry_update_button"),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.action_apply_update),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    maxLines = 1,
+                                )
+                            }
+                        }
+                    }
+
+                    if (!registrySyncMessage.isNullOrBlank() || pendingRegistryDiffs.isNotEmpty()) {
+                        Surface(
+                            color = StudioSurfaceContainer,
+                            shape = RoundedCornerShape(10.dp),
+                            border = BorderStroke(1.dp, if (registrySyncError) DangerCoral.copy(alpha = 0.6f) else StudioBorder),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(3.dp),
+                            ) {
+                                if (!registrySyncMessage.isNullOrBlank()) {
+                                    Text(
+                                        text = registrySyncMessage,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (registrySyncError) DangerCoral else SafeZoneMint,
+                                    )
+                                }
+                                pendingRegistryDiffs.filter { it.hasChanges }.forEach { diff ->
+                                    Text(
+                                        text = "${diff.modeName}: T${signedPx(diff.topDeltaPx)} B${signedPx(diff.bottomDeltaPx)} L${signedPx(diff.leftDeltaPx)} R${signedPx(diff.rightDeltaPx)}",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    HorizontalDivider(color = StudioBorder)
+
+                    Button(
+                        enabled = !isCalibrating,
+                        onClick = onLaunchScreenshotCalibration,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = StudioSurfaceContainer,
+                            contentColor = SafeZoneMint,
+                        ),
+                        border = BorderStroke(1.dp, SafeZoneMint.copy(alpha = 0.45f)),
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp).testTag("calibrate_screenshots_button"),
+                    ) {
+                        if (isCalibrating) {
+                            androidx.compose.material3.CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = SafeZoneMint,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                        }
+                        Text(
+                            text = stringResource(R.string.action_calibrate_screenshots),
+                            style = MaterialTheme.typography.labelMedium,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.settings_calibrate_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (!calibrationSummary.isNullOrBlank()) {
+                        Surface(
+                            color = StudioSurfaceContainer,
+                            shape = RoundedCornerShape(8.dp),
+                            border = BorderStroke(1.dp, StudioBorder),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = if (calibrationConfidence != null) {
+                                    "$calibrationSummary"
+                                } else {
+                                    calibrationSummary
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = SafeZoneMint,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                            )
+                        }
+                    }
+                }
+            }
 
             Surface(
                 color = StudioSurfaceElevated,
@@ -862,6 +1282,39 @@ fun PrivacySettingsBottomSheet(
         }
     }
 }
+
+@Composable
+private fun SettingsSegmentedPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        color = if (selected) SafeZoneMint.copy(alpha = 0.18f) else StudioSurfaceContainer,
+        contentColor = if (selected) SafeZoneMint else MaterialTheme.colorScheme.onSurfaceVariant,
+        shape = RoundedCornerShape(10.dp),
+        border = BorderStroke(1.dp, if (selected) SafeZoneMint.copy(alpha = 0.7f) else StudioBorder),
+        modifier = modifier
+            .heightIn(min = 34.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .clickable(onClick = onClick),
+    ) {
+        androidx.compose.foundation.layout.Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+private fun signedPx(value: Int): String = if (value >= 0) "+${value}px" else "${value}px"
 
 @Composable
 private fun SettingsInfoRow(

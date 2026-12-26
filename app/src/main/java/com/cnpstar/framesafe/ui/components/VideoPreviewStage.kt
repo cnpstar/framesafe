@@ -83,11 +83,14 @@ import coil.request.ImageRequest
 import com.cnpstar.framesafe.R
 import com.cnpstar.framesafe.data.MediaSpecInfo
 import com.cnpstar.framesafe.model.BoxCollisionResult
+import com.cnpstar.framesafe.model.BracketStyle
+import com.cnpstar.framesafe.model.DeviceVariant
 import com.cnpstar.framesafe.model.NormalizedRect
 import com.cnpstar.framesafe.model.OverlayVisualMode
 import com.cnpstar.framesafe.model.PlacementTestBox
 import com.cnpstar.framesafe.model.SafeZoneProfile
 import com.cnpstar.framesafe.model.SafeZoneProfiles
+import com.cnpstar.framesafe.model.UnitDisplayMode
 import com.cnpstar.framesafe.ui.theme.CropAmber
 import com.cnpstar.framesafe.ui.theme.DangerCoral
 import com.cnpstar.framesafe.ui.theme.ObsidianBackground
@@ -132,6 +135,15 @@ fun StudioPreviewStage(
     onVideoProgressChanged: (positionMs: Long, durationMs: Long) -> Unit,
     onMediaLoaded: () -> Unit,
     onMediaLoadError: (Int) -> Unit,
+    safeAccentColor: Color = SafeZoneMint,
+    dangerOpacity: Float = 0.26f,
+    bracketStyle: BracketStyle = BracketStyle.VIEWFINDER,
+    unitDisplayMode: UnitDisplayMode = UnitDisplayMode.PX,
+    isFrameEditMode: Boolean = false,
+    onEdgeRectChanged: (NormalizedRect) -> Unit = {},
+    deviceVariant: DeviceVariant = DeviceVariant.STANDARD_9_16,
+    isRtlLayout: Boolean = false,
+    useRealisticUiSkin: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -249,19 +261,21 @@ fun StudioPreviewStage(
                             },
                         )
                     }
-                    .pointerInput(Unit) {
-                        detectTransformGestures { _, pan, zoom, _ ->
-                            val nextScale = (zoomScale * zoom).coerceIn(1f, 3f)
-                            val maxPanX = (size.width * (nextScale - 1f)) / 2f
-                            val maxPanY = (size.height * (nextScale - 1f)) / 2f
-                            zoomScale = nextScale
-                            panOffset = if (nextScale <= 1.01f) {
-                                Offset.Zero
-                            } else {
-                                Offset(
-                                    x = (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
-                                    y = (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
-                                )
+                    .pointerInput(isFrameEditMode) {
+                        if (!isFrameEditMode) {
+                            detectTransformGestures { _, pan, zoom, _ ->
+                                val nextScale = (zoomScale * zoom).coerceIn(1f, 3f)
+                                val maxPanX = (size.width * (nextScale - 1f)) / 2f
+                                val maxPanY = (size.height * (nextScale - 1f)) / 2f
+                                zoomScale = nextScale
+                                panOffset = if (nextScale <= 1.01f) {
+                                    Offset.Zero
+                                } else {
+                                    Offset(
+                                        x = (panOffset.x + pan.x).coerceIn(-maxPanX, maxPanX),
+                                        y = (panOffset.y + pan.y).coerceIn(-maxPanY, maxPanY),
+                                    )
+                                }
                             }
                         }
                     }
@@ -347,12 +361,30 @@ fun StudioPreviewStage(
                             showDeviceCrop = showDeviceCrop,
                             showDangerHeatmap = showDangerHeatmap,
                             wipeRightClipFraction = if (showWipeSlider) wipeFraction else null,
+                            safeAccentColor = safeAccentColor,
+                            dangerOpacity = dangerOpacity,
+                            bracketStyle = bracketStyle,
+                            unitDisplayMode = unitDisplayMode,
+                            deviceVariant = deviceVariant,
+                            isRtlLayout = isRtlLayout,
+                            useRealisticUiSkin = useRealisticUiSkin,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    }
+
+                    // Interactive 4-edge live safe-zone editor overlay
+                    if (!isGuidesHiddenForCompare && isFrameEditMode && !showDangerHeatmap) {
+                        FrameEdgeEditorOverlay(
+                            profile = profile,
+                            safeAccentColor = safeAccentColor,
+                            unitDisplayMode = unitDisplayMode,
+                            onEdgeRectChanged = onEdgeRectChanged,
                             modifier = Modifier.fillMaxSize(),
                         )
                     }
 
                     // Interactive draggable Hook / Caption / Logo test boxes
-                    if (!isGuidesHiddenForCompare) {
+                    if (!isGuidesHiddenForCompare && !isFrameEditMode) {
                         PlacementBoxesOverlay(
                             boxes = placementBoxes,
                             selectedBoxId = selectedBoxId,

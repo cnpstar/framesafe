@@ -3,68 +3,66 @@
 ## App Title (26 / 30 characters)
 `FrameSafe: 9:16 Safe Zones`
 
-## Short Description (78 / 80 characters)
-`TikTok, Reels & Shorts checker: collision, contrast, 2×2 audit, PNG & ZIP pack`
+## Short Description (77 / 80 characters)
+`12-platform 9:16 safe zones, SRT auto-lift, 4K NLE export, batch QA & live UI`
 
 ## Full Description
 
 Stop losing views because platform buttons cover your captions, prices, or hooks.
 
-**FrameSafe** is a 100% offline **9:16 UGC & creator pre-publish studio** for short-form editors, performance marketers, and agencies. Preview your vertical videos and images under real 2026–2027 platform overlays, test draggable text collisions, measure WCAG contrast, and export client-ready reports—with zero cloud uploads, zero accounts, and zero subscriptions.
+**FrameSafe 4.0** is the **category-leading, 100% on-device 9:16 safe-zone studio** for short-form editors, UGC marketers, and creative agencies. Preview vertical videos across 12 calibrated platforms with realistic live app UI skins, auto-lift `.srt`/`.vtt` subtitles, scan frame risk & intro silence, export **4K UHD** templates and **NLE scripts**, and run batch agency audits—with zero cloud uploads, zero accounts, and zero subscriptions.
 
-### Interactive Layout, Collision & Contrast Lab
+### 12 Calibrated Platforms, Live UI Skin & RTL Mirror
 
-• **Draggable Hook, Caption & Logo Boxes:** Drop test boxes onto your footage, drag and resize them freely, and snap magnetically to horizontal/vertical center axes with subtle haptics.
-• **Real-Time Collision Detector:** Instant red alerts and badges tell you if a box hits the top bar, TikTok CTA banner, caption area, right button rail, 4:5 feed crop, 3:4 profile grid, or 20:9 camera cutout.
-• **CapCut / Premiere Pixel HUD + Copy:** View exact `1080×1920` coordinates (`X, Y, W, H`) and edge margins (`T, B, L, R`) in a compact monospaced HUD and copy them to your clipboard in one tap.
-• **WCAG Contrast & Readability Checker:** Pure mathematical luminance scoring checks white vs. dark text contrast against the exact region under your Hook or Caption box.
+• **12 Built-In Vertical Platforms:** TikTok Organic, TikTok Paid Ads (240px top / 660px bottom), TikTok Shop, Instagram Reels (14% top / 672px bottom), Instagram Reels Ads, Instagram Stories, YouTube Shorts, YouTube Shorts Ads, Snapchat Spotlight, Facebook Reels, LinkedIn Vertical, and X Vertical—plus a dynamic **Common Safe Box**.
+• **Realistic Live App UI Skin:** Toggle from wireframe guides to realistic mock handles, captions, audio marquees, engagement counts, and Sponsored CTAs directly over your footage.
+• **Device Variants & RTL Mirror:** Switch across `Standard 9:16`, `iPhone 19.5:9`, `Android 20:9`, `Expanded Caption`, and `Clean Mode`, plus one-tap **RTL Mirror** horizontal reflection.
+• **Living Registry Sync & Community Contributions:** Pull pixel-delta updates offline-first, and generate anonymized, coordinate-only GitHub registry updates (zero media leakage).
 
-### Calibrated Platforms & Pro Inspection Tools
+### Subtitle Lab, Temporal Scanner & Audio Hook Check
 
-• **TikTok Organic & Paid Ads, Instagram Reels & YouTube Shorts:** Separate 2026–2027 calibrated overlays (~240px top / ~660px bottom CTA for TikTok Ads, 14% top / 35% bottom for IG Reels).
-• **Common Safe Box & Custom Presets:** Dynamic intersection of all 4 platforms, plus local custom safe-zone presets saved on device via DataStore.
-• **4-Platform Danger Heatmap:** Semi-transparent layered map showing universal danger zones versus single-platform risk at a glance.
-• **A/B Wipe Comparison Slider:** Drag a live vertical curtain to compare raw footage against safe-zone overlays side by side.
-• **Pro Composition Grids & Cutout Simulator:** 4:5 feed crop, 3:4 profile grid, vertical center axis, 3×3 rule of thirds, 50/50 split-screen line, and 20:9 / punch-hole cutout guide.
-• **Precision Media3 Video Controls:** Silent looping playback, Jump to 00:00, one-tap **3.0s Hook** jump, `-0.1s / +0.1s` frame stepping, **0.5x slow-motion review**, pinch-to-zoom/pan (`1x–3x`), and automatic **Media Spec Check** warnings.
+• **`.srt`/`.vtt` Subtitle Lab & Auto-Lift:** Import captions (BOM/CRLF & international characters supported), inspect cross-platform cue collisions, hit **Auto-Lift** to clear every button, and export clean `.srt` or positioned `.vtt` (`line:` / `align:`).
+• **Temporal Video Risk Scanner:** Scan sampled frames across the timeline to catch high-contrast edge spill and low-contrast caption moments in danger zones.
+• **Web Audio Waveform & 0–1s Silence Detector:** Visualize audio peaks, flag dead **0–1s intro silence**, and score **0–3s hook energy** locally.
+• **Safe Auto-Reframe, 3:4 Grid, 4:5 Feed & Teleprompter:** Frame clips with blur/obsidian/custom backdrops, verify **3:4 Profile Grid** & **4:5 Feed** crops, and read tighter hooks using the built-in **Teleprompter**.
 
-### Agency Exports & 1080×1920 Templates
+### 4K UHD, NLE Exports, Burned-In Video & Batch QA
 
-• **2×2 Client Audit Contact Sheet PNG:** Export a single high-resolution 2×2 PNG report covering 4 key video moments (0.0s Cover, 1.5s Hook, 3.0s Core, End CTA) or comparing all 4 platforms for instant WhatsApp/Slack approval.
-• **All-5-Platforms Template Pack (ZIP / Batch PNG):** Bundle all 5 transparent `1080×1920` PNG templates in one ZIP archive (`Downloads/FrameSafe`) or save all 5 straight to your gallery (`Pictures/FrameSafe`).
-• **Single Templates & Marked Frames:** Transparent **PNG** (CapCut/Canva/Premiere), compact **WebP**, pure **Vector SVG** (Figma/Illustrator), and lossless **PNG / JPEG** marked frames with Before/After split.
-• **5-Item Pre-Publish Mini Audit:** Quick automatic checklist before exporting (9:16 ratio, zero collisions, 3s hook checked, cover alignment, WCAG contrast).
+• **4K UHD (`2160×3840`) & Classic Exports:** Transparent PNG, WebP, XML-safe Vector SVG, Before/After frames, **2×2 Client Audit Sheets**, and **All-Platforms ZIP packs**.
+• **Pro NLE & Design Exports:** Generate **After Effects ExtendScript (`.jsx`)**, **DaVinci Fusion Macros (`.setting`)**, **Premiere Pro Marker XML (`.xml`, NTSC 29.97 accurate)**, and **Figma Design Tokens (`.json`)**.
+• **Burned-In Review Video:** Export review videos with safe-zone overlays burned straight in for instant client sign-off.
+• **Batch Agency Audit:** Process multiple images and videos into **RFC-4180 CSV** and **XSS-safe HTML** QA reports with readiness grades (`A+`–`D`), WCAG contrast, and spill scores.
 
-### Privacy-First, Zero-Subscription Design
+### Calibration, Matrix View & Privacy-First Design
 
-• **100% On-Device Processing:** Your media never leaves your phone. Uses the zero-permission Android Photo Picker, MediaStore, and FileProvider—no `READ_MEDIA_IMAGES` or `READ_MEDIA_VIDEO` permissions required.
-• **Zero FFmpeg / Ultra-Lightweight:** Pure Kotlin, Jetpack Compose, and Android Canvas (16 KB page-size ready).
-• **Transparent Ad Support:** Live previews, grids, collision detector, WCAG contrast checker, and video controls are free. Exports and session-wide Pro Studio tools (Common Safe Box, Heatmap, A/B Wipe, Custom Presets) use clearly labeled, opt-in rewarded ads with zero surprise paywalls. Manage consent anytime via the in-app Google UMP Privacy & Ad Preferences menu.
+• **2-Screenshot Auto-Calibrator & Brand Kits:** Calibrate shifted app UIs from two screenshots, customize colors/hatches/brackets/watermarks, compare in a **4-Up Matrix**, drag Hook/Caption/Logo boxes with **Auto-Fix**, and copy CapCut/Premiere/AE/CSS coords.
+• **100% On-Device & Zero Media Permissions:** Your files never leave your device. Uses the zero-permission Android Photo Picker, MediaStore, and FileProvider—no `READ_MEDIA_*` permissions, no FFmpeg bloat, and transparent opt-in rewarded ads for Pro exports.
 
 ## Screenshot Copy (8 Slides)
 
-1. **Catch UI Collisions Before You Post**
-   Drag Hook, Caption & Logo boxes with live red/green collision badges.
-2. **CapCut & Premiere Pixel HUD**
-   Exact 1080×1920 X/Y/W/H coordinates & one-tap clipboard copy.
-3. **4-Platform Heatmap & A/B Wipe**
-   Spot universal danger zones and compare raw vs. overlaid frames live.
-4. **WCAG Contrast & Readability Score**
-   Check white vs. dark text legibility directly over your footage.
-5. **2×2 Client Audit Contact Sheet**
-   Export 4 key moments into one agency-ready PNG for fast approval.
-6. **All 5 Templates in One ZIP**
-   Export PNG, WebP, SVG & batch 5-platform ZIP packs—zero watermarks.
-7. **Precision Video Review Tools**
-   3.0s Hook jump, 0.5x slow-mo, ±0.1s step, pinch-zoom & spec check.
-8. **100% Offline & Zero Media Permissions**
-   No uploads, no login, no FFmpeg—20 languages with full RTL support.
+1. **12 Platforms + Realistic Live UI Skin**
+   TikTok, Reels, Stories, Shorts, Spotlight, Facebook, LinkedIn & X in one studio.
+2. **SRT/VTT Subtitle Lab & Auto-Lift**
+   Scan every caption cue across platforms and auto-lift clear of UI buttons.
+3. **Device Variants + RTL Mirror**
+   Check iPhone 19.5:9, Android 20:9, Expanded Caption, Clean Mode & RTL layouts.
+4. **Temporal Risk & 0–1s Silence Detector**
+   Catch danger-zone motion spill, waveform peaks & slow intro hooks on-device.
+5. **4K UHD & Pro NLE Exports**
+   Generate `.jsx`, Fusion `.setting`, Premiere `.xml`, Figma `.json` & review video.
+6. **Batch Agency Audit (CSV & HTML)**
+   Grade full creative batches (`A+`–`D`) with WCAG contrast & spill metrics.
+7. **Auto-Reframe, 3:4 Grid & Teleprompter**
+   Verify 4:5 Feed & 3:4 Profile Grid crops and record cleaner hooks faster.
+8. **100% On-Device & Living Community Specs**
+   Zero cloud uploads, zero accounts, and anonymized coordinate-only contributions.
 
-## Release Notes (v2.0.0)
-• Added interactive draggable Hook, Caption & Logo collision detector with magnetic snap and haptics
-• Added 1080×1920 CapCut/Premiere pixel coordinate HUD with one-tap clipboard copy
-• Added real-time WCAG 2.1 contrast & readability analyzer over video frames and images
-• Added 4-platform Danger Heatmap, draggable A/B Wipe Slider, 20:9 cutout simulator, 3×3 thirds & 50/50 split grids
-• Added 2×2 Client Audit Contact Sheet PNG, 5-Platform ZIP/Batch PNG Bundle, and local Custom Safe-Zone Presets
-• Added 3.0s Hook jump, 0.5x slow-mo, ±0.1s frame step, pinch-to-zoom, Media Spec Check & 5-item Pre-Publish Audit
-• Clean 4-tab Studio Panel with full 20-language localization and RTL support
+## Release Notes (v4.0.0)
+• Expanded registry to 12 built-in platforms: added Instagram Stories, Facebook Reels, LinkedIn Vertical, and X Vertical
+• Added `.srt`/`.vtt` Subtitle Lab with multi-platform cue scanning, one-tap Auto-Lift, and positioned `.vtt` export
+• Added Realistic Live App UI Skin, 5 Device Variants (incl. Expanded Caption & Clean Mode), and RTL Mirror
+• Added Temporal Video Risk Scanner, Web Audio Waveform, and 0–1s Intro Silence + 0–3s Hook Energy detection
+• Added Safe Auto-Reframe backdrops, 3:4 Profile Grid & 4:5 Feed previews, and built-in Teleprompter
+• Added 4K UHD (`2160×3840`) exports, Burned-In Review Video, and NLE handoffs (`.jsx`, `.setting`, `.xml`, `.json`)
+• Added Batch Agency Audit with RFC-4180 CSV and XSS-safe HTML QA reports
+• Added Community Living Frame Contributions (anonymized coordinate-only GitHub issue payloads, zero media leakage)

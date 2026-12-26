@@ -83,6 +83,30 @@ enum class OverlayVisualMode(@StringRes val labelRes: Int) {
     }
 }
 
+enum class BracketStyle {
+    VIEWFINDER,
+    FULL_BOX,
+    CORNERS,
+}
+
+enum class UnitDisplayMode {
+    PX,
+    PCT,
+}
+
+enum class DeviceVariant(@StringRes val labelRes: Int) {
+    STANDARD_9_16(R.string.device_variant_standard),
+    IPHONE_19_5_9(R.string.device_variant_iphone_195_9),
+    ANDROID_20_9(R.string.device_variant_android_20_9),
+    EXPANDED_CAPTION(R.string.device_variant_expanded_caption),
+    CLEAN_MODE(R.string.device_variant_clean_mode);
+
+    fun next(): DeviceVariant {
+        val values = entries
+        return values[(ordinal + 1) % values.size]
+    }
+}
+
 enum class ChromeElementKind {
     TOP_PILL,
     ACTION_CIRCLE,
@@ -318,4 +342,145 @@ object SafeZoneProfiles {
         PlatformMode.COMMON_ALL -> commonAll
         PlatformMode.CUSTOM_PRESET -> commonAll
     }
+
+    fun applyDeviceVariant(profile: SafeZoneProfile, variant: DeviceVariant): SafeZoneProfile = when (variant) {
+        DeviceVariant.STANDARD_9_16 -> profile
+        DeviceVariant.IPHONE_19_5_9 -> {
+            val rect = clampSafeRect(
+                NormalizedRect(
+                    left = profile.safeRect.left + 0.03f,
+                    top = maxOf(profile.safeRect.top, 0.125f),
+                    right = profile.safeRect.right - 0.03f,
+                    bottom = minOf(0.95f, profile.safeRect.bottom - 0.02f),
+                ),
+            )
+            withSyncedBounds(profile, rect)
+        }
+        DeviceVariant.ANDROID_20_9 -> {
+            val rect = clampSafeRect(
+                NormalizedRect(
+                    left = profile.safeRect.left + 0.045f,
+                    top = profile.safeRect.top,
+                    right = profile.safeRect.right - 0.045f,
+                    bottom = minOf(0.95f, profile.safeRect.bottom - 0.015f),
+                ),
+            )
+            withSyncedBounds(profile, rect)
+        }
+        DeviceVariant.EXPANDED_CAPTION -> {
+            val rect = clampSafeRect(
+                NormalizedRect(
+                    left = profile.safeRect.left,
+                    top = profile.safeRect.top,
+                    right = profile.safeRect.right,
+                    bottom = profile.safeRect.bottom - 0.08f,
+                ),
+            )
+            withSyncedBounds(profile, rect)
+        }
+        DeviceVariant.CLEAN_MODE -> {
+            val rect = clampSafeRect(
+                NormalizedRect(
+                    left = 0.03f,
+                    top = 0.06f,
+                    right = 0.97f,
+                    bottom = 0.92f,
+                ),
+            )
+            withSyncedBounds(profile, rect).copy(chromeElements = emptyList())
+        }
+    }
+
+    /**
+     * Mirrors a profile horizontally around X = 0.5 with 6-decimal rounding so
+     * applyRtlMirror(applyRtlMirror(p, true), true) == p holds exactly for Float coords.
+     */
+    fun applyRtlMirror(profile: SafeZoneProfile, isRtl: Boolean): SafeZoneProfile {
+        if (!isRtl) return profile
+        val mirroredSafe = NormalizedRect(
+            left = mirrorX(profile.safeRect.right),
+            top = profile.safeRect.top,
+            right = mirrorX(profile.safeRect.left),
+            bottom = profile.safeRect.bottom,
+        )
+        val mirroredChrome = profile.chromeElements.map { elem ->
+            elem.copy(
+                rect = NormalizedRect(
+                    left = mirrorX(elem.rect.right),
+                    top = elem.rect.top,
+                    right = mirrorX(elem.rect.left),
+                    bottom = elem.rect.bottom,
+                ),
+            )
+        }
+        return profile.copy(
+            safeRect = mirroredSafe,
+            leftMarginRight = mirrorX(profile.rightDangerLeft),
+            rightDangerLeft = mirrorX(profile.leftMarginRight),
+            chromeElements = mirroredChrome,
+        )
+    }
+
+    private fun withSyncedBounds(profile: SafeZoneProfile, rect: NormalizedRect): SafeZoneProfile =
+        profile.copy(
+            safeRect = rect,
+            topDangerBottom = rect.top,
+            bottomDangerTop = rect.bottom,
+            rightDangerLeft = rect.right,
+            leftMarginRight = rect.left,
+            rightColumnTop = profile.rightColumnTop.coerceIn(rect.top, rect.bottom),
+            rightColumnBottom = rect.bottom,
+        )
+
+    private fun mirrorX(x: Float): Float =
+        (kotlin.math.round((1.0 - x.toDouble()) * 1_000_000.0) / 1_000_000.0).toFloat()
+}
+
+private const val MIN_SAFE_WIDTH = 0.20f
+private const val MIN_SAFE_HEIGHT = 0.15f
+
+private fun Float.finiteOr(fallback: Float): Float = if (isFinite()) this else fallback
+
+fun clampSafeRect(rect: NormalizedRect): NormalizedRect {
+    val left = rect.left.finiteOr(0f).coerceIn(0f, 1f - MIN_SAFE_WIDTH)
+    val right = rect.right.finiteOr(1f).coerceIn(left + MIN_SAFE_WIDTH, 1f)
+    val top = rect.top.finiteOr(0f).coerceIn(0f, 1f - MIN_SAFE_HEIGHT)
+    val bottom = rect.bottom.finiteOr(1f).coerceIn(top + MIN_SAFE_HEIGHT, 1f)
+    return NormalizedRect(left = left, top = top, right = right, bottom = bottom)
+}
+
+/**
+ * Applies top, bottom, left, and right margin fractions (measured inward from each frame edge)
+ * onto [base], clamping to valid normalized bounds and updating danger boundaries coherently.
+ */
+fun applyEdgeMargins(
+    base: SafeZoneProfile,
+    top: Float,
+    bottom: Float,
+    left: Float,
+    right: Float,
+    rightColTop: Float = base.rightColumnTop,
+): SafeZoneProfile {
+    val safeLeft = left.finiteOr(base.safeRect.left).coerceIn(0f, 1f - MIN_SAFE_WIDTH)
+    val safeRightEdge = (1f - right.finiteOr(1f - base.safeRect.right).coerceIn(0f, 1f))
+        .coerceIn(safeLeft + MIN_SAFE_WIDTH, 1f)
+    val safeTop = top.finiteOr(base.safeRect.top).coerceIn(0f, 1f - MIN_SAFE_HEIGHT)
+    val safeBottomEdge = (1f - bottom.finiteOr(1f - base.safeRect.bottom).coerceIn(0f, 1f))
+        .coerceIn(safeTop + MIN_SAFE_HEIGHT, 1f)
+    val clampedRightColTop = rightColTop.finiteOr(safeTop).coerceIn(safeTop, safeBottomEdge)
+
+    return base.copy(
+        safeRect = NormalizedRect(
+            left = safeLeft,
+            top = safeTop,
+            right = safeRightEdge,
+            bottom = safeBottomEdge,
+        ),
+        topDangerBottom = safeTop,
+        bottomDangerTop = safeBottomEdge,
+        rightDangerLeft = safeRightEdge,
+        rightColumnTop = clampedRightColTop,
+        rightColumnBottom = safeBottomEdge,
+        leftMarginRight = safeLeft,
+    )
 }

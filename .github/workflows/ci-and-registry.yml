@@ -1,0 +1,139 @@
+name: CI and Safe-Zone Registry Validation
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: '0 9 * * 1'
+
+jobs:
+  validate-registry-and-web:
+    name: Registry Sync, Lint, Tests & Web Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify web and Android registries are byte-identical
+        run: cmp -s public/profiles/safe-zone-registry.json app/src/main/assets/safe_zone_registry.json
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Validate safe-zone registry JSON schema
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync } from 'node:fs';
+
+          const raw = JSON.parse(readFileSync('public/profiles/safe-zone-registry.json', 'utf8'));
+          const requiredModes = [
+            'TIKTOK_ORGANIC',
+            'TIKTOK_AD',
+            'TIKTOK_SHOP',
+            'INSTAGRAM_REELS',
+            'INSTAGRAM_REELS_AD',
+            'YOUTUBE_SHORTS',
+            'YOUTUBE_SHORTS_AD',
+            'SNAPCHAT_SPOTLIGHT',
+          ];
+          const validKinds = new Set([
+            'TOP_PILL',
+            'ACTION_CIRCLE',
+            'AVATAR_CIRCLE',
+            'AUDIO_DISC',
+            'CAPTION_LINE',
+            'CTA_BANNER',
+            'SUBSCRIBE_PILL',
+            'TOP_ICON_CIRCLE',
+          ]);
+
+          function assertRect(rect, label) {
+            if (!rect || typeof rect !== 'object') throw new Error(`Missing rect: ${label}`);
+            const { left, top, right, bottom } = rect;
+            for (const [k, v] of Object.entries({ left, top, right, bottom })) {
+              if (typeof v !== 'number' || !Number.isFinite(v) || v < 0 || v > 1) {
+                throw new Error(`Invalid ${k}=${v} in ${label}`);
+              }
+            }
+            if (left >= right || top >= bottom) {
+              throw new Error(`Inverted rect bounds in ${label}`);
+            }
+          }
+
+          if (typeof raw.schemaVersion !== 'number' || raw.schemaVersion < 3) {
+            throw new Error(`Expected schemaVersion >= 3, got ${raw.schemaVersion}`);
+          }
+          if (typeof raw.registryVersion !== 'string' || !raw.registryVersion.trim()) {
+            throw new Error('Missing registryVersion');
+          }
+          if (typeof raw.updatedAt !== 'string' || Number.isNaN(Date.parse(raw.updatedAt))) {
+            throw new Error('Invalid updatedAt ISO timestamp');
+          }
+          if (!Array.isArray(raw.profiles) || raw.profiles.length < requiredModes.length) {
+            throw new Error(`Expected at least ${requiredModes.length} profiles`);
+          }
+
+          const seenModes = new Set();
+          for (const profile of raw.profiles) {
+            seenModes.add(profile.mode);
+            assertRect(profile.safeRect, `${profile.mode}.safeRect`);
+            if (!Array.isArray(profile.chromeElements) || profile.chromeElements.length === 0) {
+              throw new Error(`Profile ${profile.mode} must include chromeElements`);
+            }
+            for (const elem of profile.chromeElements) {
+              if (!validKinds.has(elem.kind)) {
+                throw new Error(`Unknown chrome kind ${elem.kind} in ${profile.mode}`);
+              }
+              assertRect(elem.rect, `${profile.mode}.${elem.id}`);
+            }
+          }
+
+          for (const mode of requiredModes) {
+            if (!seenModes.has(mode)) {
+              throw new Error(`Missing required built-in profile: ${mode}`);
+            }
+          }
+
+          console.log(
+            `Validated safe-zone-registry.json v${raw.registryVersion} (${raw.profiles.length} platforms).`,
+          );
+          EOF
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Type-check web app
+        run: npm run lint
+
+      - name: Run Vitest unit tests
+        run: npm test
+
+      - name: Build production web bundle
+        run: npm run build
+
+  android-unit-tests:
+    name: Android Unit Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Run Android debug unit tests
+        run: |
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest --no-daemon

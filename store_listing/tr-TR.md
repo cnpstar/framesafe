@@ -3,68 +3,66 @@
 ## Uygulama Başlığı (28 / 30 karakter)
 `FrameSafe: 9:16 Güvenli Alan`
 
-## Kısa Açıklama (79 / 80 karakter)
-`TikTok, Reels, Shorts testi: çakışma, WCAG kontrast, 2×2 rapor, PNG & ZIP paket`
+## Kısa Açıklama (77 / 80 karakter)
+`12 platform 9:16 güvenli alan, SRT analiz, 4K NLE, toplu rapor & canlı arayüz`
 
 ## Uzun Açıklama
 
 Platform butonlarının altyazılarınızı, fiyat etiketlerinizi veya açılış kancanızı (hook) kapatması yüzünden izlenme kaybetmeyin.
 
-**FrameSafe**, kısa video içerik üreticileri, UGC reklamcıları ve ajanslar için %100 çevrimdışı çalışan bir **Yayın Öncesi 9:16 UGC ve İçerik Üretici Stüdyosudur**. Bulut yüklemesi, üyelik veya abonelik olmadan dikey videolarınızı güncel 2026–2027 platform katmanlarıyla test edin, sürüklenebilir yazı çakışmalarını yakalayın, WCAG okunabilirlik kontrastını ölçün ve müşteri onayına hazır raporlar dışa aktarın.
+**FrameSafe 4.0**, kısa video üreticileri, UGC reklamcıları ve ajanslar için %100 cihaz içi çalışan **kategori lideri 9:16 güvenli alan stüdyosudur**. 12 kalibre platformda gerçekçi canlı arayüzle önizleme yapın, `.srt`/`.vtt` altyazıları otomatik yukarı taşıyın, kare riski ve giriş sessizliğini tarayın, **4K UHD** şablonlar ve **NLE scriptleri** üretip toplu ajans denetimi yapın—bulut yüklemesi, üyelik veya abonelik olmadan.
 
-### Etkileşimli Yerleşim, Çakışma ve Kontrast Laboratuvarı
+### 12 Kalibre Platform, Canlı Uygulama Arayüzü ve RTL Ayna
 
-• **Sürüklenebilir Hook, Altyazı ve Logo Kutuları:** Test kutularını sahneye bırakın, sürükleyip boyutlandırın; manyetik merkez hizalama ve hafif haptic titreşimle milimetrik oturtun.
-• **Gerçek Zamanlı Çakışma Dedektörü:** Üst bar, TikTok Reklam CTA şeridi, alt açıklama, sağ aksiyon butonları, 4:5 akış kırpma, 3:4 profil gridi veya 20:9 kamera deliğiyle kesişim olduğunda anında kırmızı uyarı ve rozet çıkar.
-• **CapCut / Premiere Piksel HUD + Kopyala:** Seçili kutunun `1080×1920` referans piksel koordinatlarını (`X, Y, W, H`) ve kenar boşluklarını görüp tek dokunuşla panoya kopyalayın.
-• **WCAG Kontrast ve Okunabilirlik Ölçeri:** Kutunun altındaki gerçek görüntü parlaklığını hesaplayıp beyaz veya koyu metin için WCAG kontrast oranını ve okunabilirlik önerisini anında gösterir.
+• **12 Yerleşik Dikey Platform:** TikTok Organik, TikTok Reklam (240px üst / 660px alt), TikTok Shop, Instagram Reels (%14 üst / 672px alt), Instagram Reels Reklam, Instagram Stories, YouTube Shorts, YouTube Shorts Reklam, Snapchat Spotlight, Facebook Reels, LinkedIn Vertical ve X Vertical—artı dinamik **Ortak Güvenli Kutu**.
+• **Gerçekçi Canlı UI Görünümü:** Tel kafes kılavuzlarından kullanıcı adı, açıklama, ses şeridi, etkileşim sayıları ve sponsorlu CTA içeren gerçekçi arayüz simülasyonuna tek dokunuşla geçin.
+• **Cihaz Varyantları ve RTL Ayna:** `Standart 9:16`, `iPhone 19.5:9`, `Android 20:9`, `Genişletilmiş Açıklama` ve `Temiz Mod` profillerini deneyin; Arapça/İbranice kurgular için **RTL Ayna** yansıtmayı açın.
+• **Canlı Kayıt Senkronizasyonu ve Topluluk Katkısı:** Piksel farkı güncellemelerini çevrimdışı öncelikli çekin ve medya sızıntısı olmayan, yalnızca koordinat içeren anonim GitHub katkı kayıtları oluşturun.
 
-### Kalibre Edilmiş Platformlar ve Pro İnceleme Araçları
+### Altyazı Laboratuvarı, Zamansal Tarayıcı ve Ses Hook Analizi
 
-• **TikTok Organik & Reklam, Instagram Reels ve YouTube Shorts:** Güncel 2026–2027 kalibrasyonu (TikTok Reklam ~240px üst / ~660px alt CTA; IG Reels %14 üst / %35 alt).
-• **Ortak Güvenli Kutu ve Özel Presetler:** 4 platformun dinamik kesişimi + cihazda DataStore ile saklanan özel müşteri presetleri.
-• **4 Platform Tehlike Isı Haritası:** Tüm platformlarda ortak yasak alanları koyu kırmızıyla tek bakışta görün.
-• **Sürüklenebilir A/B Kıyaslama Perdesi:** Ham video ile kılavuz katmanını canlı olarak yan yana karşılaştırın.
-• **Kurgu Izgaraları ve 20:9 Çentik Simülatörü:** 4:5 akış, 3:4 profil, dikey merkez ekseni, 3×3 üçte bir kuralı, 50/50 bölünmüş ekran ve 20:9 / kamera deliği kılavuzu.
-• **Hassas Media3 Video Denetimi:** Sessiz döngü, 00:00 başa sar, tek tık **3.0sn Hook** atlama, `-0.1sn / +0.1sn` kare adımlama, **0.5x ağır çekim**, yakınlaştırma (`1x–3x`) ve otomatik **Medya Spec Check** uyarıları.
+• **`.srt`/`.vtt` Altyazı Laboratuvarı ve Otomatik Kaldır:** UTF-8/BOM/CRLF dosyalarını Türkçe karakterleri koruyarak içe aktarın, platform çakışmalarını tarayın, tek tık **Otomatik Kaldır** ile güvenli banda alın ve temiz `.srt` veya konumlu `.vtt` (`line:` / `align:`) dışa aktarın.
+• **Zamansal Video Risk Tarayıcısı:** Zaman çizelgesi boyunca tehlike bölgelerine taşan keskin kenarları ve düşük kontrast anlarını otomatik tespit edin.
+• **Web Audio Dalga Formu ve 0–1sn Sessizlik Algılayıcı:** Ses tepe noktalarını görün, izleyici kaybettiren **0–1sn giriş sessizliğini** yakalayın ve **0–3sn kanca enerjisini** ölçün.
+• **Güvenli Oto-Kadraj, 3:4 Profil Izgarası, 4:5 Akış ve Teleprompter:** Blur/obsidyen/özel arka planla güvenli yeniden kadrajlayın, **3:4** ve **4:5** kırpma kılavuzlarını doğrulayın, dahili **Teleprompter** ile daha akıcı çekimler yapın.
 
-### Ajans Çıktıları ve 1080×1920 Şablonlar
+### 4K UHD, NLE Dışa Aktarma, İnceleme Videosu ve Toplu Ajans Denetimi
 
-• **2×2 Müşteri Onay Raporu PNG:** Videodaki 4 kritik anı (0.0sn Kapak, 1.5sn Kanca, 3.0sn Mesaj, Son CTA) veya görselde 4 platformu tek yüksek çözünürlüklü PNG panoda birleştirin.
-• **5'li Tüm Platformlar Paketi (ZIP / Toplu PNG):** 5 şeffaf `1080×1920` PNG şablonunu tek ZIP arşivinde (`Downloads/FrameSafe`) paylaşın veya galeriye (`Pictures/FrameSafe`) toplu kaydedin.
-• **Tekli Şablon ve İşaretli Kare:** Şeffaf **PNG** (CapCut/Canva/Premiere), kompakt **WebP**, vektörel **SVG** (Figma/Illustrator) ve Önce/Sonra bölünmüş işaretli **PNG / JPEG**.
-• **5 Maddelik Yayın Öncesi Mini Kontrol:** 9:16 oranı, çakışma durumu, 3sn hook, kapak hizası ve WCAG kontrast özeti.
+• **4K UHD (`2160×3840`) ve Klasik Çıktılar:** Şeffaf PNG, WebP, XML güvenli vektör SVG, Önce/Sonra kareler, **2×2 Müşteri Onay Raporu** ve **Tüm Platformlar ZIP paketi**.
+• **Profesyonel NLE ve Tasarım Çıktıları:** **After Effects (`.jsx`)**, **DaVinci Fusion (`.setting`)**, **Premiere Pro İşaretçi XML (`.xml`, NTSC 29.97 uyumlu)** ve **Figma Design Tokens (`.json`)**.
+• **Gömülü Kılavuzlu İnceleme Videosu:** Müşteri onayı için güvenli alan çizgilerini videoya gömülü olarak doğrudan dışa aktarın.
+• **Toplu Ajans Denetimi:** Birden fazla görsel ve videoyu **RFC-4180 CSV** ve **XSS güvenli HTML** raporlarına dönüştürün (`A+`–`D` puanı, WCAG kontrast ve taşma skoru).
 
-### Gizlilik Öncelikli ve Aboneliksiz
+### Kalibrasyon, 4'lü Matris ve Gizlilik Öncelikli Tasarım
 
-• **%100 Cihaz İçi İşleme:** Medya dosyalarınız telefonunuzdan asla çıkmaz. İzinsiz Android Photo Picker, MediaStore ve FileProvider kullanılır (`READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO` izni yoktur).
-• **Sıfır FFmpeg / Ultra Hafif:** Saf Kotlin, Jetpack Compose ve Android Canvas (16 KB sayfa boyutuyla doğal uyumlu).
-• **Şeffaf Reklam Modeli:** Canlı önizlemeler, ızgaralar, çakışma dedektörü, WCAG kontrast ölçeri ve video kontrolleri tamamen ücretsizdir. Dışa aktarma ve oturumluk Pro Stüdyo Araçları (Ortak Güvenli Kutu, Isı Haritası, A/B Perde, Özel Presetler) açıkça etiketlenmiş, isteğe bağlı ödüllü reklamla açılır. Google UMP Gizlilik ve Reklam Tercihleri menüsü her zaman erişilebilirdir.
+• **2 Ekran Görüntüsü Oto-Kalibratör ve Marka Kitleri:** Kaymış arayüzleri iki görüntüden kalibre edin, renk/tarama/köşe/filigran özelleştirin, **4'lü Matris** ile karşılaştırın ve Hook/Altyazı/Logo kutularından CapCut/Premiere/AE/CSS koordinatlarını kopyalayın.
+• **%100 Cihaz İçi ve İzinsiz:** Dosyalarınız cihazınızdan çıkmaz. Sıfır izinli Android Photo Picker, MediaStore ve FileProvider kullanır; `READ_MEDIA_*` izni veya FFmpeg yoktur.
 
 ## Ekran Görüntüsü Metinleri (8 Slayt)
 
-1. **Çakışmaları Yayınlamadan Yakalayın**
-   Hook, Altyazı ve Logo kutularını sürükleyip canlı kırmızı/yeşil uyarıları görün.
-2. **CapCut & Premiere Piksel HUD**
-   Tam 1080×1920 X/Y/W/H koordinatları ve tek dokunuşla panoya kopyalama.
-3. **4 Platform Isı Haritası & A/B Perde**
-   Ortak yasak bölgeleri ve ham/kılavuzlu karşılaştırmayı canlı inceleyin.
-4. **WCAG Kontrast ve Okunabilirlik**
-   Beyaz ve koyu metin kontrastını doğrudan sahne üzerinde ölçün.
-5. **2×2 Müşteri Onay Raporu**
-   4 kritik kareyi WhatsApp ve Slack onayı için tek PNG panoda birleştirin.
-6. **5 Platform Şablonu Tek ZIP'te**
-   PNG, WebP, SVG ve toplu 5'li ZIP paketi — filigransız dışa aktarma.
-7. **Hassas Video İnceleme Araçları**
-   3.0sn Hook atlama, 0.5x ağır çekim, ±0.1sn adım, zoom ve teknik uyarı.
-8. **%100 Çevrimdışı ve İzinsiz**
-   Yükleme yok, üyelik yok, FFmpeg yok — RTL uyumlu 20 dil desteği.
+1. **12 Platform + Gerçekçi Canlı UI**
+   TikTok, Reels, Stories, Shorts, Spotlight, Facebook, LinkedIn ve X tek stüdyoda.
+2. **SRT/VTT Laboratuvarı & Oto-Kaldır**
+   Tüm altyazı satırlarını tarayın ve butonların üstüne tek tıkla kaldırın.
+3. **Cihaz Varyantları + RTL Ayna**
+   iPhone 19.5:9, Android 20:9, Geniş Açıklama, Temiz Mod ve RTL görünüm.
+4. **Zamansal Risk & 0–1sn Sessizlik**
+   Kare taşmalarını, ses dalgasını ve yavaş açılış kancalarını cihazda yakalayın.
+5. **4K UHD ve Profesyonel NLE Çıktıları**
+   `.jsx`, Fusion `.setting`, Premiere `.xml`, Figma `.json` ve inceleme videosu.
+6. **Toplu Ajans Denetimi (CSV & HTML)**
+   Tüm kampanya dosyalarını `A+`–`D` kalite puanıyla saniyeler içinde raporlayın.
+7. **Oto-Kadraj, 3:4 Izgara & Teleprompter**
+   4:5 Akış ve 3:4 Profil kırpmasını doğrulayın, çekim hızınızı artırın.
+8. **%100 Cihaz İçi & Topluluk Katkısı**
+   Bulut yüklemesi yok, üyelik yok, yalnızca koordinatlı anonim katkı paketleri.
 
-## Sürüm Notları (v2.0.0)
-• Manyetik hizalama ve haptic destekli sürüklenebilir Hook, Altyazı ve Logo çakışma dedektörü eklendi
-• Tek dokunuşla kopyalanabilen 1080×1920 CapCut/Premiere piksel koordinat HUD'u eklendi
-• Video kareleri ve görseller üzerinde gerçek zamanlı WCAG 2.1 kontrast ve okunabilirlik ölçeri eklendi
-• 4 Platform Isı Haritası, sürüklenebilir A/B Perde, 20:9 çentik simülatörü, 3×3 ızgara ve 50/50 bölünmüş ekran eklendi
-• 2×2 Müşteri Onay Raporu PNG, 5'li ZIP/Toplu PNG Paketi ve yerel Özel Presetler eklendi
-• 3.0sn Hook atlama, 0.5x ağır çekim, ±0.1sn kare adım, pinch-to-zoom, Medya Spec Check ve 5 maddelik kontrol listesi eklendi
-• RTL uyumlu 20 dil desteği ile temiz 4 sekmeli Stüdyo Paneli
+## Sürüm Notları (v4.0.0)
+• Yerleşik platform sayısı 12'ye çıkarıldı: Instagram Stories, Facebook Reels, LinkedIn Vertical ve X Vertical eklendi
+• Çoklu platform çakışma taraması, tek tık Otomatik Kaldır ve konumlu `.vtt` dışa aktarma ile `.srt`/`.vtt` Altyazı Laboratuvarı eklendi
+• Gerçekçi Canlı Uygulama Arayüzü, 5 Cihaz Varyantı (Genişletilmiş Açıklama ve Temiz Mod dahil) ve RTL Ayna eklendi
+• Zamansal Video Risk Tarayıcısı, Web Audio Dalga Formu, 0–1sn Giriş Sessizliği ve 0–3sn Kanca Enerjisi analizi eklendi
+• Güvenli Oto-Kadraj arka planları, 3:4 Profil Izgarası / 4:5 Akış önizlemeleri ve dahili Teleprompter eklendi
+• 4K UHD (`2160×3840`) dışa aktarma, gömülü kılavuzlu inceleme videosu ve NLE çıktıları (`.jsx`, `.setting`, `.xml`, `.json`) eklendi
+• RFC-4180 CSV ve XSS güvenli HTML raporlarıyla Toplu Ajans Denetimi eklendi
+• Anonim ve medya sızıntısı içermeyen Topluluk Canlı Çerçeve Katkıları eklendi

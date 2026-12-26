@@ -13,6 +13,7 @@ data class PlacementTestBox(
     val id: String,
     val kind: PlacementBoxKind,
     val rect: NormalizedRect,
+    val customText: String? = null,
 )
 
 enum class CollisionType {
@@ -114,6 +115,60 @@ object CollisionEngine {
         }
 
         return BoxCollisionResult(boxId = box.id, collisions = collisions)
+    }
+
+    /**
+     * Minimally shifts (and shrinks only if larger than available bounds) [box] so it lies
+     * strictly inside the active safe rectangle and enabled 4:5, 3:4, and 20:9 cutout guides.
+     */
+    fun autoFixBoxToSafeZone(
+        box: PlacementTestBox,
+        profile: SafeZoneProfile,
+        showFeed45Guide: Boolean,
+        showGrid34Guide: Boolean,
+        showDeviceCrop: Boolean,
+    ): NormalizedRect {
+        var minLeft = maxOf(profile.safeRect.left, profile.leftMarginRight)
+        var maxRight = minOf(profile.safeRect.right, profile.rightDangerLeft)
+        var minTop = maxOf(profile.safeRect.top, profile.topDangerBottom)
+        var maxBottom = minOf(profile.safeRect.bottom, profile.bottomDangerTop)
+
+        if (showFeed45Guide) {
+            minTop = maxOf(minTop, SafeZoneProfiles.FEED_4_5_RECT.top)
+            maxBottom = minOf(maxBottom, SafeZoneProfiles.FEED_4_5_RECT.bottom)
+        }
+        if (showGrid34Guide) {
+            minTop = maxOf(minTop, SafeZoneProfiles.GRID_3_4_RECT.top)
+            maxBottom = minOf(maxBottom, SafeZoneProfiles.GRID_3_4_RECT.bottom)
+        }
+        if (showDeviceCrop) {
+            minLeft = maxOf(minLeft, SafeZoneProfiles.DEVICE_20_9_SIDE_MARGIN)
+            maxRight = minOf(maxRight, 1f - SafeZoneProfiles.DEVICE_20_9_SIDE_MARGIN)
+            if (minTop < SafeZoneProfiles.DEVICE_CUTOUT_RECT.bottom) {
+                minTop = SafeZoneProfiles.DEVICE_CUTOUT_RECT.bottom
+            }
+        }
+
+        val safeMinLeft = minLeft.coerceIn(0f, 1f)
+        val safeMaxRight = maxRight.coerceIn(safeMinLeft, 1f)
+        val safeMinTop = minTop.coerceIn(0f, 1f)
+        val safeMaxBottom = maxBottom.coerceIn(safeMinTop, 1f)
+
+        val availW = (safeMaxRight - safeMinLeft).coerceAtLeast(0f)
+        val availH = (safeMaxBottom - safeMinTop).coerceAtLeast(0f)
+
+        val targetW = box.rect.width.coerceAtLeast(0.01f).coerceAtMost(availW)
+        val targetH = box.rect.height.coerceAtLeast(0.01f).coerceAtMost(availH)
+
+        val newLeft = box.rect.left.coerceIn(safeMinLeft, (safeMaxRight - targetW).coerceAtLeast(safeMinLeft))
+        val newTop = box.rect.top.coerceIn(safeMinTop, (safeMaxBottom - targetH).coerceAtLeast(safeMinTop))
+
+        return NormalizedRect(
+            left = newLeft,
+            top = newTop,
+            right = newLeft + targetW,
+            bottom = newTop + targetH,
+        )
     }
 
     fun computePixelMetrics(

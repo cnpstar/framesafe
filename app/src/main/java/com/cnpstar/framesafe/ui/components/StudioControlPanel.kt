@@ -24,12 +24,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AspectRatio
+import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.AutoFixHigh
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.CropPortrait
+import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.FolderZip
 import androidx.compose.material.icons.rounded.Grid3x3
 import androidx.compose.material.icons.rounded.GridOn
@@ -43,6 +46,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PlayCircleOutline
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Smartphone
+import androidx.compose.material.icons.rounded.SwapHoriz
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerticalAlignCenter
 import androidx.compose.material.icons.rounded.VerticalSplit
@@ -75,6 +79,7 @@ import com.cnpstar.framesafe.R
 import com.cnpstar.framesafe.ads.AdConsentState
 import com.cnpstar.framesafe.data.CustomSafePreset
 import com.cnpstar.framesafe.model.CollisionEngine
+import com.cnpstar.framesafe.model.DeviceVariant
 import com.cnpstar.framesafe.model.OverlayVisualMode
 import com.cnpstar.framesafe.model.PlacementBoxKind
 import com.cnpstar.framesafe.model.PlatformMode
@@ -124,6 +129,14 @@ fun StudioControlPanel(
     onOpenExportSheet: (ExportSheetMode) -> Unit,
     onOpenAuditSheet: () -> Unit,
     onOpenBatchBundle: () -> Unit,
+    onToggleFrameEditMode: () -> Unit = {},
+    onResetPlatformOverride: () -> Unit = {},
+    onRegistryPillClick: () -> Unit = {},
+    onCycleDeviceVariant: () -> Unit = {},
+    onToggleRtlLayout: () -> Unit = {},
+    onToggleRealisticUiSkin: () -> Unit = {},
+    onAutoFixSelectedBox: () -> Unit = {},
+    onEditSelectedBoxText: () -> Unit = {},
     modifier: Modifier = Modifier,
     scrollControlsWithFixedBanner: Boolean = false,
 ) {
@@ -233,12 +246,18 @@ fun StudioControlPanel(
                         onNewCustomPreset = onNewCustomPreset,
                         onEditCustomPreset = onEditCustomPreset,
                         onToggleHeatmap = onToggleHeatmap,
+                        onToggleFrameEditMode = onToggleFrameEditMode,
+                        onResetPlatformOverride = onResetPlatformOverride,
+                        onRegistryPillClick = onRegistryPillClick,
                     )
 
                     StudioTab.GUIDES -> GuidesTabContent(
                         uiState = uiState,
                         onToggleUiSimulation = onToggleUiSimulation,
                         onCycleVisualMode = onCycleVisualMode,
+                        onCycleDeviceVariant = onCycleDeviceVariant,
+                        onToggleRtlLayout = onToggleRtlLayout,
+                        onToggleRealisticUiSkin = onToggleRealisticUiSkin,
                         onToggleFeed45 = onToggleFeed45,
                         onToggleGrid34 = onToggleGrid34,
                         onToggleCenterAxis = onToggleCenterAxis,
@@ -254,6 +273,8 @@ fun StudioControlPanel(
                         onTogglePlacementBox = onTogglePlacementBox,
                         onResetPlacementBoxes = onResetPlacementBoxes,
                         onCopyCoordinates = onCopyCoordinates,
+                        onAutoFixSelectedBox = onAutoFixSelectedBox,
+                        onEditSelectedBoxText = onEditSelectedBoxText,
                     )
 
                     StudioTab.EXPORT -> ExportTabContent(
@@ -325,6 +346,9 @@ private fun PlatformsTabContent(
     onNewCustomPreset: () -> Unit,
     onEditCustomPreset: (CustomSafePreset) -> Unit,
     onToggleHeatmap: () -> Unit,
+    onToggleFrameEditMode: () -> Unit,
+    onResetPlatformOverride: () -> Unit,
+    onRegistryPillClick: () -> Unit,
 ) {
     val mainModes = listOf(
         PlatformMode.TIKTOK_ORGANIC,
@@ -361,6 +385,28 @@ private fun PlatformsTabContent(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (uiState.activePlatform != PlatformMode.CUSTOM_PRESET) {
+            GuideToggleChip(
+                label = stringResource(R.string.action_edit_frame),
+                icon = Icons.Rounded.Tune,
+                selected = uiState.isFrameEditMode,
+                accentColor = SafeZoneMint,
+                onClick = onToggleFrameEditMode,
+                testTag = "toggle_edit_frame",
+            )
+        }
+
+        if (uiState.activePlatformHasOverride) {
+            GuideToggleChip(
+                label = stringResource(R.string.action_reset_override),
+                icon = Icons.Rounded.Refresh,
+                selected = false,
+                accentColor = CropAmber,
+                onClick = onResetPlatformOverride,
+                testTag = "reset_platform_override_button",
+            )
+        }
+
         GuideToggleChip(
             label = stringResource(R.string.toggle_heatmap),
             icon = Icons.Rounded.Whatshot,
@@ -404,7 +450,7 @@ private fun PlatformsTabContent(
             .fillMaxWidth()
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Box(
             modifier = Modifier
@@ -413,13 +459,38 @@ private fun PlatformsTabContent(
         )
         Text(
             text = stringResource(
-                if (uiState.showDangerHeatmap) R.string.tip_heatmap else uiState.activePlatform.tipRes,
+                when {
+                    uiState.showDangerHeatmap -> R.string.tip_heatmap
+                    uiState.isFrameEditMode -> R.string.tip_edit_frame
+                    else -> uiState.activePlatform.tipRes
+                },
             ),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
         )
+        Surface(
+            color = if (uiState.pendingRegistryUpdate != null) CropAmber.copy(alpha = 0.16f) else StudioSurfaceContainer,
+            shape = RoundedCornerShape(8.dp),
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (uiState.pendingRegistryUpdate != null) CropAmber.copy(alpha = 0.7f) else StudioBorder,
+            ),
+            modifier = Modifier
+                .clip(RoundedCornerShape(8.dp))
+                .clickable(onClick = onRegistryPillClick)
+                .testTag("registry_version_pill"),
+        ) {
+            Text(
+                text = "v${uiState.registryVersion}",
+                style = MaterialTheme.typography.labelSmall,
+                color = if (uiState.pendingRegistryUpdate != null) CropAmber else SafeZoneMint,
+                maxLines = 1,
+                modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+            )
+        }
     }
 }
 
@@ -428,6 +499,9 @@ private fun GuidesTabContent(
     uiState: StudioUiState,
     onToggleUiSimulation: () -> Unit,
     onCycleVisualMode: () -> Unit,
+    onCycleDeviceVariant: () -> Unit,
+    onToggleRtlLayout: () -> Unit,
+    onToggleRealisticUiSkin: () -> Unit,
     onToggleFeed45: () -> Unit,
     onToggleGrid34: () -> Unit,
     onToggleCenterAxis: () -> Unit,
@@ -452,6 +526,30 @@ private fun GuidesTabContent(
                 accentColor = SafeZoneMint,
                 onClick = onToggleUiSimulation,
                 testTag = "toggle_ui_chrome",
+            )
+            GuideToggleChip(
+                label = stringResource(R.string.toggle_realistic_ui_skin),
+                icon = Icons.Rounded.AutoAwesome,
+                selected = uiState.useRealisticUiSkin,
+                accentColor = SafeZoneMint,
+                onClick = onToggleRealisticUiSkin,
+                testTag = "toggle_realistic_ui_skin",
+            )
+            GuideToggleChip(
+                label = stringResource(R.string.toggle_rtl_layout),
+                icon = Icons.Rounded.SwapHoriz,
+                selected = uiState.isRtlLayout,
+                accentColor = CenterAxisIce,
+                onClick = onToggleRtlLayout,
+                testTag = "toggle_rtl_layout",
+            )
+            GuideToggleChip(
+                label = stringResource(uiState.deviceVariant.labelRes),
+                icon = Icons.Rounded.PhoneAndroid,
+                selected = uiState.deviceVariant != DeviceVariant.STANDARD_9_16,
+                accentColor = CropAmber,
+                onClick = onCycleDeviceVariant,
+                testTag = "toggle_device_variant",
             )
             GuideToggleChip(
                 label = stringResource(uiState.visualMode.labelRes),
@@ -549,6 +647,8 @@ private fun PlacementTabContent(
     onTogglePlacementBox: (PlacementBoxKind) -> Unit,
     onResetPlacementBoxes: () -> Unit,
     onCopyCoordinates: () -> Unit,
+    onAutoFixSelectedBox: () -> Unit,
+    onEditSelectedBoxText: () -> Unit,
 ) {
     Column(
         modifier = Modifier
@@ -669,6 +769,34 @@ private fun PlacementTabContent(
                         )
                     }
                 }
+            }
+
+            // Quick box actions: 1-tap Auto-Fix Safe (when colliding) + Edit Text
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (!isSafe) {
+                    GuideToggleChip(
+                        label = stringResource(R.string.action_auto_fix_safe),
+                        icon = Icons.Rounded.AutoFixHigh,
+                        selected = true,
+                        accentColor = SafeZoneMint,
+                        onClick = onAutoFixSelectedBox,
+                        testTag = "auto_fix_safe_button",
+                    )
+                }
+                GuideToggleChip(
+                    label = stringResource(R.string.action_edit_box_text),
+                    icon = Icons.Rounded.Edit,
+                    selected = !selected.customText.isNullOrBlank(),
+                    accentColor = CenterAxisIce,
+                    onClick = onEditSelectedBoxText,
+                    testTag = "edit_box_text_button",
+                )
             }
 
             // Live WCAG Contrast / Readability strip
