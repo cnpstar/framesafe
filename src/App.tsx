@@ -9,10 +9,12 @@ import {
   type ChangeEvent,
 } from 'react';
 import {
+  Download,
   ImagePlus,
   Palette,
   RefreshCw,
   ScanLine,
+  Smartphone,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -330,6 +332,17 @@ export function App() {
 
   const [isExportingVideo, setIsExportingVideo] = useState(false);
   const [videoExportProgress, setVideoExportProgress] = useState<number | null>(null);
+  const [isStandaloneApp, setIsStandaloneApp] = useState(() => {
+    if (typeof window === 'undefined') return false;
+    return (
+      window.matchMedia?.('(display-mode: standalone)').matches ||
+      Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone)
+    );
+  });
+  const [deferredInstallPrompt, setDeferredInstallPrompt] = useState<{
+    prompt: () => Promise<void>;
+    userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+  } | null>(null);
 
   const videoAbortRef = useRef<AbortController | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -380,6 +393,63 @@ export function App() {
       videoAbortRef.current?.abort();
     };
   }, []);
+
+  // Track Web vs. installed PWA edition & browser install prompt
+  useEffect(() => {
+    const mq = window.matchMedia?.('(display-mode: standalone)');
+    const syncStandalone = () => {
+      setIsStandaloneApp(
+        Boolean(mq?.matches) ||
+          Boolean((window.navigator as Navigator & { standalone?: boolean }).standalone),
+      );
+    };
+    mq?.addEventListener?.('change', syncStandalone);
+
+    const onBeforeInstall = (event: Event) => {
+      event.preventDefault();
+      setDeferredInstallPrompt(
+        event as unknown as {
+          prompt: () => Promise<void>;
+          userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
+        },
+      );
+    };
+    const onAppInstalled = () => {
+      setIsStandaloneApp(true);
+      setDeferredInstallPrompt(null);
+      showSnackbar(
+        prefsRef.current.locale === 'tr'
+          ? 'FrameSafe uygulama olarak yüklendi.'
+          : 'FrameSafe installed as an app.',
+      );
+    };
+
+    window.addEventListener('beforeinstallprompt', onBeforeInstall);
+    window.addEventListener('appinstalled', onAppInstalled);
+    return () => {
+      mq?.removeEventListener?.('change', syncStandalone);
+      window.removeEventListener('beforeinstallprompt', onBeforeInstall);
+      window.removeEventListener('appinstalled', onAppInstalled);
+    };
+  }, [showSnackbar]);
+
+  const handleInstallPwa = useCallback(async () => {
+    if (!deferredInstallPrompt) return;
+    try {
+      await deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      if (choice.outcome === 'accepted') {
+        setIsStandaloneApp(true);
+        showSnackbar(
+          prefs.locale === 'tr'
+            ? 'FrameSafe ana ekrana ekleniyor...'
+            : 'Installing FrameSafe...',
+        );
+      }
+    } finally {
+      setDeferredInstallPrompt(null);
+    }
+  }, [deferredInstallPrompt, prefs.locale, showSnackbar]);
 
   // Compute effective profiles from registry + user overrides + target platforms
   const targetModes = useMemo(() => {
@@ -1793,6 +1863,15 @@ export function App() {
               <span className="hidden rounded-md border border-[#2D323E] bg-[#1A1D23] px-1.5 py-0.5 font-mono text-[9px] font-semibold text-[#9BA3B0] sm:inline">
                 4.0
               </span>
+              <span
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+                  isStandaloneApp
+                    ? 'border-[#00E5B0]/50 bg-[#00E5B0]/14 text-[#00E5B0]'
+                    : 'border-[#7DD3FC]/50 bg-[#7DD3FC]/14 text-[#7DD3FC]'
+                }`}
+              >
+                {isStandaloneApp ? 'APP' : 'WEB'}
+              </span>
             </div>
             <div
               className="truncate font-mono text-[10px] tracking-wider"
@@ -1807,6 +1886,22 @@ export function App() {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {!isStandaloneApp && deferredInstallPrompt && (
+            <button
+              type="button"
+              onClick={handleInstallPwa}
+              title={prefs.locale === 'tr' ? 'Uygulama Olarak Yükle' : 'Install as App'}
+              aria-label={prefs.locale === 'tr' ? 'Uygulama Olarak Yükle' : 'Install as App'}
+              className="flex h-9 items-center gap-1.5 rounded-xl border border-[#00E5B0]/50 bg-[#00E5B0]/14 px-2.5 text-[11px] font-semibold text-[#00E5B0] hover:bg-[#00E5B0]/22 transition-colors cursor-pointer"
+            >
+              <Smartphone className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden md:inline">
+                {prefs.locale === 'tr' ? 'Yükle' : 'Install'}
+              </span>
+              <Download className="h-3.5 w-3.5 shrink-0 md:hidden" />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setSyncModalTab('sync')}
@@ -2152,6 +2247,9 @@ export function App() {
             onApplyBrandKit={handleApplyBrandKit}
             onSaveBrandKit={handleSaveBrandKit}
             onDeleteBrandKit={handleDeleteBrandKit}
+            isStandaloneApp={isStandaloneApp}
+            canInstallPwa={Boolean(deferredInstallPrompt)}
+            onInstallPwa={handleInstallPwa}
             onDismiss={() => setShowPersonalizationSheet(false)}
             strings={strings}
           />

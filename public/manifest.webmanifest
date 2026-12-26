@@ -1,17 +1,20 @@
 {
-  "name": "FrameSafe — 9:16 Safe Zone Studio",
+  "id": "/",
+  "name": "FrameSafe 4.0 — Safe Zone Studio",
   "short_name": "FrameSafe",
-  "description": "Offline-first 9:16 safe-zone studio for TikTok, Instagram Reels, YouTube Shorts, and Snapchat Spotlight with live registry sync, screenshot auto-calibration, collision lab, and 1080×1920 exports.",
+  "description": "Offline-first 9:16 safe-zone studio for 12 platforms (TikTok, Reels, Shorts, Stories, FB Reels, LinkedIn, X, Spotlight) with SRT/VTT subtitle lab, temporal & audio scan, 4K/NLE/video export, and batch QA.",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#0B0C0E",
   "theme_color": "#0B0C0E",
+  "categories": ["photo", "video", "productivity"],
   "icons": [
     {
       "src": "/framesafe_mark.jpg",
       "sizes": "512x512",
       "type": "image/jpeg",
-      "purpose": "any"
+      "purpose": "any maskable"
     }
   ]
 }

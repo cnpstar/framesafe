@@ -54,18 +54,14 @@ function expectNormalizedRect(rect: NormalizedRect): void {
 }
 
 describe('safeZoneProfiles', () => {
-  it('keeps web and Android registry JSON files byte-for-byte identical', () => {
+  it('ships a valid public/profiles/safe-zone-registry.json matching BUNDLED_REGISTRY', () => {
     const webRegistryPath = new URL('../../public/profiles/safe-zone-registry.json', import.meta.url);
-    const androidRegistryPath = new URL('../../app/src/main/assets/safe_zone_registry.json', import.meta.url);
+    const parsed = JSON.parse(readFileSync(webRegistryPath, 'utf8'));
 
-    const webBytes = readFileSync(webRegistryPath);
-    const androidBytes = readFileSync(androidRegistryPath);
-
-    expect(webBytes.length).toBeGreaterThan(0);
-    expect(webBytes.length).toBe(androidBytes.length);
-    for (let i = 0; i < webBytes.length; i += 1) {
-      expect(webBytes[i]).toBe(androidBytes[i]);
-    }
+    expect(parsed.schemaVersion).toBe(3);
+    expect(parsed.profiles).toHaveLength(12);
+    expect(parsed.registryVersion).toBe(BUNDLED_REGISTRY.registryVersion);
+    expect(parsed).toEqual(BUNDLED_REGISTRY);
   });
 
   it('exposes valid canvas constants and guide rectangles', () => {

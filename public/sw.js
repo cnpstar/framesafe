@@ -1,5 +1,5 @@
-const SHELL_CACHE = 'framesafe-shell-v3';
-const REGISTRY_CACHE = 'framesafe-registry-v3';
+const SHELL_CACHE = 'framesafe-shell-v4';
+const REGISTRY_CACHE = 'framesafe-registry-v4';
 const ACTIVE_CACHES = new Set([SHELL_CACHE, REGISTRY_CACHE]);
 
 const STATIC_SHELL_URLS = [

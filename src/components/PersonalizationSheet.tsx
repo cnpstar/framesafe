@@ -2,11 +2,14 @@ import { useState } from 'react';
 import {
   Bookmark,
   Check,
+  Download,
+  ExternalLink,
   Globe,
   Palette,
   RotateCcw,
   Save,
   Shield,
+  Smartphone,
   Sparkles,
   Trash2,
   X,
@@ -39,6 +42,9 @@ export interface PersonalizationSheetProps {
   onApplyBrandKit: (kit: BrandKit) => void;
   onSaveBrandKit: (name: string) => void;
   onDeleteBrandKit: (id: string) => void;
+  isStandaloneApp?: boolean;
+  canInstallPwa?: boolean;
+  onInstallPwa?: () => void;
   onDismiss: () => void;
   strings: AppStrings;
 }
@@ -54,10 +60,14 @@ export function PersonalizationSheet({
   onApplyBrandKit,
   onSaveBrandKit,
   onDeleteBrandKit,
+  isStandaloneApp = false,
+  canInstallPwa = false,
+  onInstallPwa,
   onDismiss,
   strings,
 }: PersonalizationSheetProps) {
   const [kitName, setKitName] = useState('');
+  const [showInstallHint, setShowInstallHint] = useState(false);
 
   const update = (patch: Partial<StudioPersonalization>) => {
     onChangePersonalization({ ...personalization, ...patch });
@@ -429,6 +439,112 @@ export function PersonalizationSheet({
                 })}
               </div>
             )}
+          </div>
+
+          {/* Web & Android Editions */}
+          <div className="space-y-2.5 rounded-xl border border-[#2D323E] bg-[#1A1D23] p-3.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#9BA3B0]">
+                {locale === 'tr' ? 'Web & Android Sürümleri' : 'Web & Android Editions'}
+              </span>
+              <span
+                className={`rounded-md border px-1.5 py-0.5 font-mono text-[9px] font-bold tracking-wider ${
+                  isStandaloneApp
+                    ? 'border-[#00E5B0]/50 bg-[#00E5B0]/14 text-[#00E5B0]'
+                    : 'border-[#7DD3FC]/50 bg-[#7DD3FC]/14 text-[#7DD3FC]'
+                }`}
+              >
+                {isStandaloneApp
+                  ? locale === 'tr'
+                    ? 'KURULU UYGULAMA (PWA)'
+                    : 'INSTALLED APP (PWA)'
+                  : locale === 'tr'
+                    ? 'WEB STÜDYO'
+                    : 'WEB STUDIO'}
+              </span>
+            </div>
+
+            {/* Web / PWA Row */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#2D323E] bg-[#14161A] p-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Globe className="h-4 w-4 shrink-0 text-[#7DD3FC]" />
+                <div className="min-w-0">
+                  <div className="text-[12px] font-semibold text-[#F4F6F9]">
+                    {isStandaloneApp
+                      ? locale === 'tr'
+                        ? 'Kurulu Uygulama (PWA)'
+                        : 'Installed App (PWA)'
+                      : locale === 'tr'
+                        ? 'Web Studio (Tarayıcı)'
+                        : 'Web Studio (Browser)'}
+                  </div>
+                  <div className="text-[10px] text-[#9BA3B0]">
+                    {locale === 'tr'
+                      ? '12 platform, SRT/VTT, 4K, NLE & Batch QA'
+                      : '12 platforms, SRT/VTT, 4K, NLE & Batch QA'}
+                  </div>
+                </div>
+              </div>
+              {!isStandaloneApp && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (canInstallPwa && onInstallPwa) {
+                      onInstallPwa();
+                    } else {
+                      setShowInstallHint((v) => !v);
+                    }
+                  }}
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[#00E5B0]/50 bg-[#00E5B0]/14 px-2.5 py-1.5 text-[11px] font-semibold text-[#00E5B0] hover:bg-[#00E5B0]/22 transition-colors cursor-pointer"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{locale === 'tr' ? 'Uygulama Olarak Yükle' : 'Install as App'}</span>
+                </button>
+              )}
+            </div>
+
+            {!isStandaloneApp && showInstallHint && (
+              <p className="rounded-lg border border-[#2D323E] bg-[#0B0C0E] px-2.5 py-2 font-mono text-[10px] leading-relaxed text-[#9BA3B0]">
+                {locale === 'tr'
+                  ? 'Chrome → ⋮ → Uygulamayı yükle  •  Safari → Paylaş → Ana Ekrana Ekle'
+                  : 'Chrome → ⋮ → Install app  •  Safari → Share → Add to Home Screen'}
+              </p>
+            )}
+
+            {/* Native Android App Row */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#2D323E] bg-[#14161A] p-2.5">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <Smartphone className="h-4 w-4 shrink-0 text-[#00E5B0]" />
+                <div className="min-w-0">
+                  <div className="text-[12px] font-semibold text-[#F4F6F9]">
+                    {locale === 'tr' ? 'Android Native Uygulama' : 'Android Native App'}
+                  </div>
+                  <div className="truncate font-mono text-[10px] text-[#9BA3B0]">
+                    Kotlin / Jetpack Compose • cnpstar/framesafe-android
+                  </div>
+                </div>
+              </div>
+              <div className="flex shrink-0 flex-wrap items-center gap-1.5">
+                <a
+                  href="https://github.com/cnpstar/framesafe-android/releases/tag/android-latest"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#00E5B0] px-2.5 py-1.5 text-[11px] font-bold text-[#052019] hover:opacity-95 transition-opacity"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>{locale === 'tr' ? 'Android APK İndir' : 'Download Android APK'}</span>
+                </a>
+                <a
+                  href="https://github.com/cnpstar/framesafe-android"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[#2D323E] bg-[#1A1D23] px-2.5 py-1.5 text-[11px] font-semibold text-[#F4F6F9] hover:border-[#3E4556] transition-colors"
+                >
+                  <span>{locale === 'tr' ? 'Android Reposu' : 'Android Repo'}</span>
+                  <ExternalLink className="h-3 w-3 text-[#9BA3B0]" />
+                </a>
+              </div>
+            </div>
           </div>
 
           {/* 100% On-Device Privacy & Output Spec */}
